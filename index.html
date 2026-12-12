@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Karaté Maths : Le Défi de Noa — Jeu éducatif de calcul mental pour enfants de 2e primaire (7-8 ans)." />
+  <!-- Favicon SVG inline pour éviter toute erreur 404 sur GitHub Pages -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e63946'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <title>Karaté Maths : Le Défi de Noa</title>
   <style>
     /* ==========================================================================
@@ -131,6 +134,11 @@
       color: #bbf7d0;
     }
 
+    .btn-sound.muted {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+
     /* ==========================================================================
        3. ZONE HAUTE (45%) — L'ARÈNE DE COMBAT DOJO
        ========================================================================== */
@@ -149,7 +157,6 @@
       min-height: 0;
     }
 
-    /* Micro-tremblement de l'arène au moment de l'impact */
     .arena.arena-shake {
       animation: arenaShake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
@@ -173,7 +180,6 @@
       80% { transform: translate(-3px, 2px); }
     }
 
-    /* HUD (Combo + PV Méchant) */
     .arena-hud {
       width: 100%;
       max-width: 780px;
@@ -252,7 +258,6 @@
     .hp-fill.mid  { background: linear-gradient(90deg, #d97706, #fbbf24); }
     .hp-fill.low  { background: linear-gradient(90deg, #dc2626, #f87171); }
 
-    /* Scène des combattants */
     .combat-stage {
       position: relative;
       width: 100%;
@@ -286,7 +291,6 @@
       flex-shrink: 0;
     }
 
-    /* Noa : taille FIXE quel que soit le niveau */
     .hero-wrap {
       position: relative;
       height: clamp(76px, 21dvh, 145px);
@@ -298,7 +302,6 @@
       --attack-dist: 120px;
     }
 
-    /* Méchant : hauteur proportionnelle définie par JS (38% à 92%) */
     .villain-wrap {
       position: relative;
       height: 38%;
@@ -321,7 +324,6 @@
     /* ==========================================================================
        POSTURES & CHORÉGRAPHIE D'ATTAQUE DE NOA (3 PHASES : 0 -> 170 -> 260 -> 450 ms)
        ========================================================================== */
-    /* Garde au repos */
     .hero-idle {
       animation: heroIdle 1.9s ease-in-out infinite;
     }
@@ -331,7 +333,6 @@
       50%      { transform: translateY(-3px) scaleY(1.02); }
     }
 
-    /* Gestion des membres selon la posture d'attaque */
     .pose-punch-arms,
     .pose-kick-arms,
     .pose-kick-legs,
@@ -340,19 +341,16 @@
       display: none;
     }
 
-    /* Posture Coup de Poing direct */
     .hero-wrap.pose-punch .pose-idle-arms { display: none; }
     .hero-wrap.pose-punch .pose-punch-arms { display: block; }
     .hero-wrap.pose-punch .speed-lines { display: block; }
 
-    /* Posture Coup de Pied latéral */
     .hero-wrap.pose-kick .pose-idle-legs,
     .hero-wrap.pose-kick .pose-idle-arms { display: none; }
     .hero-wrap.pose-kick .pose-kick-legs,
     .hero-wrap.pose-kick .pose-kick-arms,
     .hero-wrap.pose-kick .speed-lines { display: block; }
 
-    /* Posture Coup de Pied Sauté (Super Coup Combo x5) */
     .hero-wrap.pose-super-kick .pose-idle-legs,
     .hero-wrap.pose-super-kick .pose-idle-arms { display: none; }
     .hero-wrap.pose-super-kick .pose-kick-legs,
@@ -360,7 +358,6 @@
     .hero-wrap.pose-super-kick .speed-lines,
     .hero-wrap.pose-super-kick .super-trail { display: block; }
 
-    /* Phase 1 (0-170ms = 0-38%) -> Phase 2 maintien impact (38-58%) -> Phase 3 retour (58-100%) */
     .hero-attack {
       animation: heroAttackMove 0.45s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
     }
@@ -372,7 +369,6 @@
       100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
     }
 
-    /* Super Coup Sauté : arc plus haut + amplitude flamme */
     .hero-super-attack {
       animation: heroSuperMove 0.45s cubic-bezier(0.2, 0.92, 0.3, 1) forwards;
     }
@@ -409,11 +405,8 @@
       opacity: 0;
     }
 
-    .impact-layer.active {
-      opacity: 1;
-    }
+    .impact-layer.active { opacity: 1; }
 
-    /* Étoile / onde de choc SVG centrée sur le point d'impact */
     .impact-star {
       position: absolute;
       left: 0;
@@ -441,7 +434,6 @@
       100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(22deg); }
     }
 
-    /* Bulle BD d'onomatopée juste au-dessus du point d'impact */
     .impact-bubble {
       position: absolute;
       left: var(--bubble-offset-x, 0px);
@@ -479,7 +471,6 @@
       100% { opacity: 0; transform: translate(-50%, -82%) scale(0.9) rotate(0deg); }
     }
 
-    /* Badge flottant des dégâts (-1 PV / -2 PV !) */
     .impact-dmg {
       position: absolute;
       left: var(--bubble-offset-x, 0px);
@@ -514,7 +505,6 @@
       100% { opacity: 0; transform: translate(-50%, -52px) scale(0.9); }
     }
 
-    /* Bulle de moquerie du monstre (mauvaise réponse) */
     .taunt-bubble {
       position: absolute;
       left: 0;
@@ -546,7 +536,7 @@
     }
 
     /* ==========================================================================
-       ANIMATIONS DES MÉCHANTS (AU REPOS, IMPACT & MOQUERIE)
+       ANIMATIONS DES MÉCHANTS
        ========================================================================== */
     .anim-float { animation: svgFloat 2.4s ease-in-out infinite; }
     .anim-drip  { animation: svgDrip 2.1s ease-in-out infinite; transform-origin: center top; }
@@ -602,7 +592,6 @@
       100% { transform: translate(0px, 0px); }
     }
 
-    /* Réaction à l'impact : recul marqué + écrasement élastique + flash blanc/rouge */
     .villain-hit {
       animation: villainHitElastic 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -615,7 +604,6 @@
       100% { transform: translateX(0) scale(1, 1) rotate(0deg); filter: brightness(1); }
     }
 
-    /* Moquerie du monstre sur mauvaise réponse */
     .villain-taunt {
       animation: villainTaunt 0.48s ease;
     }
@@ -628,24 +616,24 @@
     }
 
     /* ==========================================================================
-       4. ZONE BASSE (55%) — LE DOJO DE CALCUL
+       4. ZONE BASSE (55%) — LE DOJO DE CALCUL & AIDE VISUELLE DOUCE
        ========================================================================== */
     .calc-dojo {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-evenly;
-      padding: 8px 14px 12px;
+      padding: 6px 14px 10px;
       background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
       min-height: 0;
     }
 
     .equation-panel {
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       background: #ffffff;
       border-radius: var(--radius-lg);
-      padding: clamp(8px, 1.5dvh, 14px) 16px;
+      padding: clamp(7px, 1.3dvh, 12px) 14px;
       box-shadow: var(--shadow-soft);
       border: 2px solid #e2e8f0;
       display: flex;
@@ -659,16 +647,15 @@
       align-items: center;
       justify-content: center;
       gap: clamp(8px, 2.2vw, 16px);
-      font-size: clamp(1.8rem, 5.8vw, 3rem);
+      font-size: clamp(1.75rem, 5.6vw, 2.9rem);
       font-weight: 900;
       line-height: 1.1;
       color: var(--ink);
     }
 
-    /* Zone de réponse en DIV (sans <input> pour bloquer le clavier virtuel) */
     .answer-box {
-      min-width: clamp(64px, 15vw, 96px);
-      height: clamp(44px, 7dvh, 62px);
+      min-width: clamp(62px, 15vw, 94px);
+      height: clamp(42px, 6.6dvh, 58px);
       padding: 0 12px;
       border-radius: 14px;
       border: 3px solid var(--accent-blue);
@@ -677,7 +664,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.7rem, 5.4vw, 2.75rem);
+      font-size: clamp(1.65rem, 5.2vw, 2.65rem);
       font-weight: 900;
       box-shadow: inset 0 2px 5px rgba(37, 99, 235, 0.12), 0 0 0 4px rgba(37, 99, 235, 0.12);
       transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
@@ -709,8 +696,8 @@
     }
 
     .feedback-line {
-      min-height: 20px;
-      font-size: clamp(0.76rem, 2.1vw, 0.94rem);
+      min-height: 18px;
+      font-size: clamp(0.75rem, 2vw, 0.92rem);
       font-weight: 700;
       color: var(--muted);
       text-align: center;
@@ -720,23 +707,49 @@
     .feedback-line.encouraging { color: var(--primary-dark); }
     .feedback-line.great       { color: var(--accent-green-dark); }
 
+    /* Indice visuel doux en cas d'erreur */
+    .hint-box {
+      display: none;
+      width: 100%;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: clamp(0.72rem, 2vw, 0.88rem);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.3;
+      animation: fadeHintIn 0.22s ease;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    @keyframes fadeHintIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
     /* Pavé numérique tactile 3x4 */
     .numpad {
       width: 100%;
       max-width: 390px;
       flex: 1;
-      max-height: 265px;
+      min-height: 148px;
+      max-height: 260px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(4, 1fr);
-      gap: clamp(6px, 1.2dvh, 10px);
+      gap: clamp(5px, 1.1dvh, 9px);
       margin-top: 6px;
     }
 
     .key-btn {
       background: #ffffff;
       color: var(--ink);
-      font-size: clamp(1.25rem, 3.8vw, 1.7rem);
+      font-size: clamp(1.2rem, 3.6vw, 1.68rem);
       font-weight: 800;
       border-radius: 14px;
       border: 2px solid #cbd5e1;
@@ -758,7 +771,7 @@
       color: var(--primary-dark);
       border-color: #fecdd3;
       box-shadow: 0 4px 0 #fda4af;
-      font-size: clamp(1.15rem, 3.4vw, 1.5rem);
+      font-size: clamp(1.12rem, 3.3vw, 1.48rem);
     }
 
     .key-btn.key-erase:active {
@@ -771,7 +784,7 @@
       color: #ffffff;
       border-color: var(--accent-green-dark);
       box-shadow: 0 4px 0 var(--accent-green-dark);
-      font-size: clamp(1.1rem, 3.3vw, 1.45rem);
+      font-size: clamp(1.08rem, 3.2vw, 1.45rem);
       letter-spacing: 0.5px;
     }
 
@@ -781,7 +794,7 @@
     }
 
     /* ==========================================================================
-       5. MODALES (NIVEAUX & VICTOIRE)
+       5. MODALES (NIVEAUX & VICTOIRE / GRAND MAÎTRE KARATÉKA)
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -893,14 +906,21 @@
       line-height: 1.25;
     }
 
+    /* Modale de victoire & Écran Grand Maître Karatéka */
     .victory-card {
       text-align: center;
       align-items: center;
       padding: 26px 22px;
+      border: 3px solid transparent;
+    }
+
+    .victory-card.grand-master {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
+      border-color: var(--accent-gold);
     }
 
     .victory-trophy {
-      font-size: 3.4rem;
+      font-size: 3.5rem;
       line-height: 1;
       animation: bounceTrophy 0.9s ease infinite alternate;
     }
@@ -908,6 +928,21 @@
     @keyframes bounceTrophy {
       from { transform: translateY(0) scale(1); }
       to   { transform: translateY(-6px) scale(1.06); }
+    }
+
+    .victory-badge {
+      display: none;
+      background: #111827;
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .victory-card.grand-master .victory-badge {
+      display: inline-block;
     }
 
     .victory-text {
@@ -960,7 +995,7 @@
         <span class="level-title" id="headerVillainName">Baveux-Junior</span>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-header" id="btnSound" title="Activer/Couper les sons">🔊</button>
+        <button type="button" class="btn-header btn-sound" id="btnSound" title="Activer ou couper les sons" aria-label="Son">🔊</button>
         <button type="button" class="btn-header" id="btnLevels">🥋 Niveaux</button>
         <button type="button" class="btn-header btn-parent" id="btnParent" title="Mode Parent : tout débloquer">🔒 Parent</button>
       </div>
@@ -998,12 +1033,9 @@
 
       <!-- Scène des combattants + Couche d'impact dynamique sur le monstre -->
       <div class="combat-stage" id="combatStage">
-        <!-- Conteneur d'impact positionné dynamiquement sur le corps du monstre -->
         <div class="impact-layer" id="impactLayer" aria-hidden="true">
           <svg class="impact-star" id="impactStar" viewBox="0 0 120 120">
-            <!-- Onde de choc extérieure -->
             <circle cx="60" cy="60" r="46" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="10 8" opacity="0.9"/>
-            <!-- Étoile BD principale (couleurs mises à jour selon coup normal / super coup) -->
             <polygon id="impactStarOuter"
               points="60,4 72,34 104,18 85,48 116,62 84,74 102,104 71,88 60,116 49,88 18,104 36,74 4,62 35,48 16,18 48,34"
               fill="#f97316" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
@@ -1016,10 +1048,9 @@
           <div class="impact-dmg" id="impactDmg">-1 PV</div>
         </div>
 
-        <!-- Bulle de moquerie positionnée au-dessus du monstre -->
         <div class="taunt-bubble" id="tauntBubble" aria-hidden="true">😜 Beurk !</div>
 
-        <!-- Héros : Noa (taille fixe, multi-postures d'attaque) -->
+        <!-- Héros : Noa (taille fixe, ceinture dynamique selon le niveau) -->
         <div class="fighter-slot">
           <div class="hero-wrap hero-idle" id="heroContainer">
             <svg class="fighter-svg" viewBox="0 0 140 150" aria-label="Noa, petit garçon blond karatéka">
@@ -1035,7 +1066,7 @@
                 </linearGradient>
               </defs>
 
-              <!-- Traînée d'énergie dorée/orangée (visible en Super Coup combo x5) -->
+              <!-- Traînée d'énergie dorée/orangée (Super Coup) -->
               <g class="super-trail">
                 <path d="M-42 50 Q12 36 62 54 Q18 64 -34 68 Z" fill="url(#superTrailGrad)"/>
                 <path d="M-50 82 Q8 68 68 84 Q14 96 -40 98 Z" fill="url(#superTrailGrad)"/>
@@ -1050,7 +1081,7 @@
                 <line x1="-18" y1="102" x2="28" y2="102" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
               </g>
 
-              <!-- JAMBES EN GARDE / COUP DE POING -->
+              <!-- Jambes en garde / coup de poing -->
               <g class="pose-idle-legs">
                 <path d="M52 102 L34 134 L48 136 L64 106 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M35 134 Q24 138 25 143 Q36 146 46 140 L46 134 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1058,31 +1089,25 @@
                 <path d="M94 133 Q106 132 115 138 Q114 144 96 141 L93 135 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
               </g>
 
-              <!-- JAMBES EN COUP DE PIED LATÉRAL / COUP SAUTÉ -->
+              <!-- Jambes en coup de pied latéral / coup sauté -->
               <g class="pose-kick-legs">
-                <!-- Jambe d'appui (ou repliée en saut) -->
                 <path d="M54 102 L44 133 L58 135 L67 105 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M44 133 Q33 136 35 142 Q46 145 56 139 L56 134 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-                <!-- Jambe tendue en grand coup de pied vers le monstre -->
                 <path d="M76 96 L124 79 L127 93 L78 109 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M124 80 Q137 74 141 82 Q140 93 126 92 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
               </g>
 
-              <!-- BRAS EN GARDE -->
+              <!-- Bras arrière selon posture -->
               <g class="pose-idle-arms">
                 <path d="M46 66 L26 78 L42 86" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M46 66 L26 78 L42 86" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                 <circle cx="44" cy="86" r="7" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
               </g>
-
-              <!-- BRAS PENDANT COUP DE PIED (équilibre) -->
               <g class="pose-kick-arms">
                 <path d="M46 65 L24 58" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
                 <path d="M46 65 L24 58" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
                 <circle cx="22" cy="57" r="6.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
               </g>
-
-              <!-- BRAS ARRIÈRE HIKITE PENDANT COUP DE POING -->
               <g class="pose-punch-arms">
                 <path d="M46 68 L28 84 L42 90" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M46 68 L28 84 L42 90" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1102,21 +1127,17 @@
                 <circle id="noaBeltKnot" cx="71" cy="92.5" r="5.5" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
               </g>
 
-              <!-- Bras avant en garde -->
+              <!-- Bras avant selon posture -->
               <g class="pose-idle-arms">
                 <path d="M88 67 L116 62" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
                 <path d="M88 67 L116 62" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
                 <circle cx="118" cy="61" r="7.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
               </g>
-
-              <!-- Bras avant tendu en DIRECT DU DROIT (Coup de poing) -->
               <g class="pose-punch-arms">
                 <path d="M88 67 L135 64" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
                 <path d="M88 67 L135 64" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
                 <circle cx="137" cy="64" r="8.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.8"/>
               </g>
-
-              <!-- Bras avant en garde pendant coup de pied -->
               <g class="pose-kick-arms">
                 <path d="M86 67 L106 54" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
                 <path d="M86 67 L106 54" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
@@ -1128,12 +1149,8 @@
               <circle cx="44" cy="42" r="5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
               <ellipse cx="56" cy="47" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/>
               <ellipse cx="81" cy="47" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/>
-
-              <!-- Cheveux blonds en épis dynamiques -->
               <path d="M43 37 Q40 20 52 16 L50 8 L63 14 L70 4 L77 15 L91 10 L86 22 Q94 28 89 36 Q82 26 71 27 Q62 23 53 29 Q47 29 43 37 Z"
                     fill="url(#noaHairGrad)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
-
-              <!-- Yeux expressifs & sourcils déterminés -->
               <ellipse cx="62" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
               <circle cx="61" cy="38.5" r="1.3" fill="#ffffff"/>
               <ellipse cx="78" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
@@ -1144,7 +1161,7 @@
           </div>
         </div>
 
-        <!-- Méchant : SVG détaillé généré dynamiquement (taille croissante 1 -> 8) -->
+        <!-- Méchant : SVG détaillé généré dynamiquement -->
         <div class="fighter-slot">
           <div class="villain-wrap" id="villainContainer"></div>
         </div>
@@ -1156,6 +1173,7 @@
       <div class="equation-panel">
         <div class="equation-row" id="equationRow"></div>
         <div class="feedback-line" id="feedbackLine">Tape ta réponse et appuie sur OK !</div>
+        <div class="hint-box" id="hintBox" role="status" aria-live="polite"></div>
       </div>
 
       <!-- Pavé numérique tactile ergonomique (grille 3x4) -->
@@ -1187,10 +1205,11 @@
     </div>
   </div>
 
-  <!-- ==================== MODALE : ÉCRAN DE VICTOIRE ==================== -->
+  <!-- ==================== MODALE : VICTOIRE / GRAND MAÎTRE KARATÉKA ==================== -->
   <div class="modal-backdrop" id="victoryModal" aria-hidden="true">
-    <div class="modal-card victory-card">
+    <div class="modal-card victory-card" id="victoryCard">
       <div class="victory-trophy" id="victoryTrophy">🏆</div>
+      <span class="victory-badge" id="victoryBadge">🥋 Ceinture Noire • 8 / 8 Victoires</span>
       <h2 class="modal-title" id="victoryTitle">Bravo Noa !</h2>
       <p class="victory-text" id="victoryMessage"></p>
       <div class="victory-actions">
@@ -1231,7 +1250,7 @@
       const TAUNT_WORDS = ["😜 Beurk !", "😝 Raté !", "🤭 Hi hi !", "🤪 Bleh !"];
 
       /* ======================================================================
-         2. ÉTAT DU JEU & TIMERS D'ANIMATION
+         2. ÉTAT DU JEU & TIMERS
          ====================================================================== */
       const state = {
         currentLevelId: 1,
@@ -1250,7 +1269,6 @@
         attackStyleIndex: 0
       };
 
-      // Stockage des timers actifs pour réinitialisation propre en cas de réponses très rapides
       let activeTimers = [];
 
       function scheduleTimer(fn, delay) {
@@ -1303,6 +1321,7 @@
 
         equationRow: document.getElementById("equationRow"),
         feedbackLine: document.getElementById("feedbackLine"),
+        hintBox: document.getElementById("hintBox"),
         numpad: document.getElementById("numpad"),
 
         levelsModal: document.getElementById("levelsModal"),
@@ -1310,7 +1329,9 @@
         btnCloseLevels: document.getElementById("btnCloseLevels"),
 
         victoryModal: document.getElementById("victoryModal"),
+        victoryCard: document.getElementById("victoryCard"),
         victoryTrophy: document.getElementById("victoryTrophy"),
+        victoryBadge: document.getElementById("victoryBadge"),
         victoryTitle: document.getElementById("victoryTitle"),
         victoryMessage: document.getElementById("victoryMessage"),
         btnVictoryReplay: document.getElementById("btnVictoryReplay"),
@@ -1318,11 +1339,39 @@
       };
 
       /* ======================================================================
-         4. SAUVEGARDE LOCALSTORAGE
+         4. SAUVEGARDE SÉCURISÉE (LOCALSTORAGE + REPLI EN MÉMOIRE)
          ====================================================================== */
+      const memoryFallback = {};
+
+      const safeStorage = {
+        get(key) {
+          try {
+            if (typeof window !== "undefined" && window.localStorage) {
+              const val = window.localStorage.getItem(key);
+              if (val !== null) return val;
+            }
+          } catch (e) {
+            // Repli silencieux sur la mémoire si localStorage est bloqué/indisponible
+          }
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key)
+            ? memoryFallback[key]
+            : null;
+        },
+        set(key, value) {
+          memoryFallback[key] = value;
+          try {
+            if (typeof window !== "undefined" && window.localStorage) {
+              window.localStorage.setItem(key, value);
+            }
+          } catch (e) {
+            // Repli silencieux en mémoire
+          }
+        }
+      };
+
       function loadProgress() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = safeStorage.get(STORAGE_KEY);
           if (!raw) return;
           const saved = JSON.parse(raw);
           if (typeof saved.unlockedLevel === "number") {
@@ -1341,12 +1390,14 @@
           if (typeof saved.soundEnabled === "boolean") {
             state.soundEnabled = saved.soundEnabled;
           }
-        } catch (err) {}
+        } catch (err) {
+          // Données corrompues ignorées proprement
+        }
       }
 
       function saveProgress() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          safeStorage.set(STORAGE_KEY, JSON.stringify({
             currentLevelId: state.currentLevelId,
             unlockedLevel: state.unlockedLevel,
             completedLevels: state.completedLevels,
@@ -1357,58 +1408,167 @@
       }
 
       /* ======================================================================
-         5. AUDIO LÉGER (WEB AUDIO API)
+         5. MODULE AUDIO LÉGER (WEB AUDIO API — ZÉRO FICHIER EXTERNE)
          ====================================================================== */
-      let audioCtx = null;
+      const SoundEngine = (() => {
+        let ctx = null;
+        let noiseBuffer = null;
+        let unlocked = false;
 
-      function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
-        if (!state.soundEnabled) return;
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            audioCtx = new Ctx();
+        function ensureContext() {
+          if (typeof window === "undefined") return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
           }
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const now = audioCtx.currentTime + delay;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(volume, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + duration);
-        } catch (e) {}
-      }
-
-      const sfx = {
-        tap: () => playTone(520, 0.04, "triangle", 0.04),
-        whoosh: () => playTone(280, 0.09, "sine", 0.04),
-        hit: () => {
-          playTone(190, 0.09, "square", 0.08, 0);
-          playTone(460, 0.12, "triangle", 0.08, 0.04);
-        },
-        superHit: () => {
-          playTone(260, 0.09, "sawtooth", 0.08, 0);
-          playTone(523, 0.11, "triangle", 0.09, 0.05);
-          playTone(880, 0.18, "triangle", 0.1, 0.12);
-        },
-        miss: () => {
-          playTone(210, 0.12, "sawtooth", 0.06, 0);
-          playTone(165, 0.18, "sawtooth", 0.06, 0.1);
-        },
-        win: () => {
-          [523, 659, 784, 1046].forEach((f, idx) => {
-            playTone(f, 0.18, "triangle", 0.09, idx * 0.11);
-          });
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
         }
-      };
+
+        // Déblocage propre sur la première interaction clavier ou tactile (iPadOS/Safari inclus)
+        function unlock() {
+          const c = ensureContext();
+          if (!c || unlocked) return;
+          try {
+            const buffer = c.createBuffer(1, 1, 22050);
+            const src = c.createBufferSource();
+            src.buffer = buffer;
+            src.connect(c.destination);
+            src.start(0);
+            unlocked = true;
+          } catch (e) {}
+        }
+
+        function getNoiseBuffer(c) {
+          if (noiseBuffer) return noiseBuffer;
+          const length = Math.floor(c.sampleRate * 0.14);
+          const buffer = c.createBuffer(1, length, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          noiseBuffer = buffer;
+          return noiseBuffer;
+        }
+
+        function playTone({ freqStart, freqEnd = null, duration = 0.1, type = "triangle", volume = 0.08, delay = 0, filterFreq = null }) {
+          if (!state.soundEnabled) return;
+          const c = ensureContext();
+          if (!c) return;
+          try {
+            const start = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, start);
+            if (freqEnd !== null) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+            }
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+            if (filterFreq) {
+              const filter = c.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(filterFreq, start);
+              osc.connect(filter);
+              filter.connect(gain);
+            } else {
+              osc.connect(gain);
+            }
+
+            gain.connect(c.destination);
+            osc.start(start);
+            osc.stop(start + duration + 0.02);
+          } catch (e) {}
+        }
+
+        function playNoiseBurst({ duration = 0.06, centerFreq = 950, volume = 0.08, delay = 0 }) {
+          if (!state.soundEnabled) return;
+          const c = ensureContext();
+          if (!c) return;
+          try {
+            const start = c.currentTime + delay;
+            const src = c.createBufferSource();
+            src.buffer = getNoiseBuffer(c);
+
+            const filter = c.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(centerFreq, start);
+            filter.Q.setValueAtTime(1.1, start);
+
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(volume, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(c.destination);
+            src.start(start);
+            src.stop(start + duration + 0.01);
+          } catch (e) {}
+        }
+
+        return {
+          unlock,
+          // Petit clic discret sur les touches
+          tap() {
+            playTone({ freqStart: 540, freqEnd: 620, duration: 0.035, type: "sine", volume: 0.03 });
+          },
+          // Coup normal : impact sec / percussif synchronisé avec le contact
+          hit() {
+            playTone({ freqStart: 195, freqEnd: 58, duration: 0.11, type: "sine", volume: 0.16 });
+            playNoiseBurst({ duration: 0.055, centerFreq: 950, volume: 0.08 });
+          },
+          // Super Coup (combo x5) : impact plus grave + accord montant brillant rapide
+          superHit() {
+            playTone({ freqStart: 145, freqEnd: 44, duration: 0.16, type: "sine", volume: 0.21 });
+            playNoiseBurst({ duration: 0.08, centerFreq: 1250, volume: 0.1 });
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              playTone({ freqStart: freq, duration: 0.14, type: "triangle", volume: 0.065, delay: i * 0.035 });
+            });
+          },
+          // Erreur : son sourd et descendant bref, jamais strident
+          miss() {
+            playTone({
+              freqStart: 225,
+              freqEnd: 135,
+              duration: 0.16,
+              type: "triangle",
+              volume: 0.09,
+              filterFreq: 550
+            });
+          },
+          // Victoire de niveau : courte mélodie ascendante joyeuse
+          win() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              playTone({ freqStart: freq, duration: 0.19, type: "triangle", volume: 0.085, delay: i * 0.1 });
+            });
+          },
+          // Victoire finale du Boss (Niveau 8) : fanfare joyeuse étendue
+          grandWin() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51];
+            const times = [0, 0.1, 0.2, 0.3, 0.44, 0.54, 0.66];
+            notes.forEach((freq, i) => {
+              playTone({
+                freqStart: freq,
+                duration: i === notes.length - 1 ? 0.35 : 0.16,
+                type: "triangle",
+                volume: 0.09,
+                delay: times[i]
+              });
+            });
+          }
+        };
+      })();
 
       /* ======================================================================
-         6. MOTEUR PÉDAGOGIQUE (GÉNÉRATEUR DE CALCULS)
+         6. MOTEUR PÉDAGOGIQUE & AIDE VISUELLE DOUCE
          ====================================================================== */
       function randInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1420,49 +1580,118 @@
             const a = randInt(0, 10);
             const b = 10 - a;
             return Math.random() < 0.65
-              ? { left: a, op: "+", right: null, result: 10, answer: b, missing: "right" }
-              : { left: a, op: "+", right: b, result: null, answer: 10, missing: "result" };
+              ? { left: a, op: "+", right: null, result: 10, answer: b, missing: "right", ruleType: "friends10" }
+              : { left: a, op: "+", right: b, result: null, answer: 10, missing: "result", ruleType: "friends10" };
           }
           case 2: {
             const a = randInt(0, 10);
             const b = 10 - a;
             return Math.random() < 0.55
-              ? { left: 10, op: "-", right: a, result: null, answer: b, missing: "result" }
-              : { left: 10, op: "-", right: null, result: b, answer: a, missing: "right" };
+              ? { left: 10, op: "-", right: a, result: null, answer: b, missing: "result", ruleType: "friends10" }
+              : { left: 10, op: "-", right: null, result: b, answer: a, missing: "right", ruleType: "friends10" };
           }
           case 3: {
             const a = randInt(1, 19);
             const b = 20 - a;
             const variant = randInt(1, 4);
-            if (variant === 1) return { left: a, op: "+", right: b, result: null, answer: 20, missing: "result" };
-            if (variant === 2) return { left: a, op: "+", right: null, result: 20, answer: b, missing: "right" };
-            if (variant === 3) return { left: 20, op: "-", right: a, result: null, answer: b, missing: "result" };
-            return { left: 20, op: "-", right: null, result: b, answer: a, missing: "right" };
+            if (variant === 1) return { left: a, op: "+", right: b, result: null, answer: 20, missing: "result", ruleType: "friends20" };
+            if (variant === 2) return { left: a, op: "+", right: null, result: 20, answer: b, missing: "right", ruleType: "friends20" };
+            if (variant === 3) return { left: 20, op: "-", right: a, result: null, answer: b, missing: "result", ruleType: "friends20" };
+            return { left: 20, op: "-", right: null, result: b, answer: a, missing: "right", ruleType: "friends20" };
           }
           case 4: {
             const variant = randInt(1, 3);
             if (variant === 1) {
               const t1 = randInt(1, 9);
               const t2 = randInt(1, 10 - t1);
-              return { left: t1 * 10, op: "+", right: t2 * 10, result: null, answer: (t1 + t2) * 10, missing: "result" };
+              return { left: t1 * 10, op: "+", right: t2 * 10, result: null, answer: (t1 + t2) * 10, missing: "result", ruleType: "tens" };
             }
             if (variant === 2) {
               const tTotal = randInt(2, 10);
               const tSub = randInt(1, tTotal - 1);
-              return { left: tTotal * 10, op: "-", right: tSub * 10, result: null, answer: (tTotal - tSub) * 10, missing: "result" };
+              return { left: tTotal * 10, op: "-", right: tSub * 10, result: null, answer: (tTotal - tSub) * 10, missing: "result", ruleType: "tens" };
             }
             const tTotal = randInt(2, 10);
             const t1 = randInt(1, tTotal - 1);
-            return { left: t1 * 10, op: "+", right: null, result: tTotal * 10, answer: (tTotal - t1) * 10, missing: "right" };
+            return { left: t1 * 10, op: "+", right: null, result: tTotal * 10, answer: (tTotal - t1) * 10, missing: "right", ruleType: "tens" };
           }
           case 5:
           default: {
             const a = randInt(2, 9);
             return Math.random() < 0.5
-              ? { left: 9, op: "+", right: a, result: null, answer: 9 + a, missing: "result" }
-              : { left: a, op: "+", right: 9, result: null, answer: a + 9, missing: "result" };
+              ? { left: 9, op: "+", right: a, result: null, answer: 9 + a, missing: "result", ruleType: "friends9" }
+              : { left: a, op: "+", right: 9, result: null, answer: a + 9, missing: "result", ruleType: "friends9" };
           }
         }
+      }
+
+      function buildGentleHint(q) {
+        if (!q) return "";
+
+        // Copains de 9 : passage par 10
+        if (q.ruleType === "friends9") {
+          const other = q.left === 9 ? q.right : q.left;
+          const rest = other - 1;
+          return `💡 Astuce : 9 + 1 = 10, puis ajoute le reste de ${other} (${rest}) → 10 + ${rest}.`;
+        }
+
+        // Copains de 10
+        if (q.ruleType === "friends10") {
+          if (q.op === "+" && q.missing === "right") {
+            return `💡 Astuce : Pense aux copains de 10 ! Combien manque-t-il à ${q.left} pour faire 10 ?`;
+          }
+          if (q.op === "+" && q.missing === "result") {
+            return `💡 Astuce : ${q.left} et ${q.right} sont des copains de 10 ! Ensemble, ils font…`;
+          }
+          if (q.op === "-" && q.missing === "result") {
+            return `💡 Astuce : On part de 10 et on enlève ${q.right}. Quel est le copain de ${q.right} pour faire 10 ?`;
+          }
+          return `💡 Astuce : De 10, combien faut-il enlever pour qu'il reste ${q.result} ?`;
+        }
+
+        // Copains de 20
+        if (q.ruleType === "friends20") {
+          if (q.op === "+" && q.missing === "right") {
+            return `💡 Astuce : Combien manque-t-il à ${q.left} pour arriver jusqu'à 20 ?`;
+          }
+          if (q.op === "+" && q.missing === "result") {
+            return `💡 Astuce : ${q.left} et ${q.right} sont des copains de 20 ! Ensemble, ils font…`;
+          }
+          if (q.op === "-" && q.missing === "result") {
+            return `💡 Astuce : On retire ${q.right} à 20. Compte ce qu'il manque pour remonter à 20 !`;
+          }
+          return `💡 Astuce : De 20, combien faut-il retirer pour qu'il reste ${q.result} ?`;
+        }
+
+        // Dizaines entières
+        if (q.ruleType === "tens") {
+          const dz = (n) => (n === 1 ? "1 dizaine" : `${n} dizaines`);
+          const dLeft = q.left / 10;
+          if (q.op === "+" && q.missing === "result") {
+            const dRight = q.right / 10;
+            return `💡 Astuce : Compte les dizaines : ${dz(dLeft)} + ${dz(dRight)}, puis remets le 0 !`;
+          }
+          if (q.op === "-" && q.missing === "result") {
+            const dRight = q.right / 10;
+            return `💡 Astuce : Compte les dizaines : ${dz(dLeft)} − ${dz(dRight)}, puis remets le 0 !`;
+          }
+          const dRes = q.result / 10;
+          return `💡 Astuce : Combien de dizaines faut-il ajouter à ${dz(dLeft)} pour avoir ${dz(dRes)} ?`;
+        }
+
+        return "";
+      }
+
+      function showHintForCurrentQuestion() {
+        const text = buildGentleHint(state.currentQuestion);
+        if (!text) return;
+        dom.hintBox.textContent = text;
+        dom.hintBox.classList.add("visible");
+      }
+
+      function hideHint() {
+        dom.hintBox.classList.remove("visible");
+        dom.hintBox.textContent = "";
       }
 
       function nextQuestion() {
@@ -1821,7 +2050,6 @@
         dom.equationRow.innerHTML = `${leftHtml}${opHtml}${rightHtml}${eqHtml}${resultHtml}`;
       }
 
-      // displayComboOverride permet d'afficher brièvement 5/5 lors du Super Coup même si le combo logique est déjà réinitialisé
       function renderHud(displayComboOverride = null) {
         const lvl = LEVELS[state.currentLevelId - 1];
         dom.headerLevelNum.textContent = `Niv. ${lvl.id}`;
@@ -1848,7 +2076,9 @@
 
         dom.btnParent.textContent = state.parentUnlocked ? "🔓 Parent" : "🔒 Parent";
         dom.btnParent.classList.toggle("unlocked", state.parentUnlocked);
+
         dom.btnSound.textContent = state.soundEnabled ? "🔊" : "🔇";
+        dom.btnSound.classList.toggle("muted", !state.soundEnabled);
       }
 
       function setFeedback(text, mode = "") {
@@ -1856,35 +2086,31 @@
         dom.feedbackLine.className = "feedback-line" + (mode ? ` ${mode}` : "");
       }
 
-      // Mesure dynamique du monstre et de Noa pour un impact au pixel près
       function measureStrikeGeometry() {
         const stageRect = dom.combatStage.getBoundingClientRect();
         const heroRect = dom.heroContainer.getBoundingClientRect();
         const villainRect = dom.villainContainer.getBoundingClientRect();
 
-        // Point d'impact : côté gauche/centre du corps du monstre (là où Noa frappe)
         const impactX = (villainRect.left - stageRect.left) + villainRect.width * 0.28;
         const impactY = (villainRect.top - stageRect.top) + villainRect.height * 0.50;
 
-        // Distance exacte à parcourir pour que le poing/pied de Noa touche le monstre
         const heroStrikeOrigin = (heroRect.right - stageRect.left) - heroRect.width * 0.08;
         const attackDist = Math.max(24, Math.round(impactX - heroStrikeOrigin));
 
-        // Garde-fou pour que la bulle et le badge ne sortent jamais de la scène sur grand boss ou petit écran
         const clampedBubbleX = Math.min(stageRect.width - 72, Math.max(68, impactX));
         const bubbleOffsetX = Math.round(clampedBubbleX - impactX);
         const minBubbleY = 34;
         const desiredBubbleY = impactY - Math.max(38, villainRect.height * 0.26);
         const bubbleOffsetY = Math.round(Math.max(minBubbleY, desiredBubbleY) - impactY);
 
-        return { impactX, impactY, attackDist, bubbleOffsetX, bubbleOffsetY, stageRect, villainRect };
+        return { impactX, impactY, attackDist, bubbleOffsetX, bubbleOffsetY };
       }
 
       function triggerHeroAttackPose(style, attackDist) {
         const el = dom.heroContainer;
         el.style.setProperty("--attack-dist", `${attackDist}px`);
         el.classList.remove("hero-idle", "hero-attack", "hero-super-attack", "pose-punch", "pose-kick", "pose-super-kick");
-        void el.offsetWidth; // Force le redémarrage propre si deux coups s'enchaînent vite
+        void el.offsetWidth;
 
         if (style === "super-kick") {
           el.classList.add("hero-super-attack", "pose-super-kick");
@@ -1903,14 +2129,12 @@
       }
 
       function triggerImpactEffects(geom, { isSuper, word, damage, attackStyle }) {
-        // 1. Place le conteneur d'impact pile sur le monstre
         const layer = dom.impactLayer;
         layer.style.left = `${Math.round(geom.impactX)}px`;
         layer.style.top = `${Math.round(geom.impactY)}px`;
         layer.style.setProperty("--bubble-offset-x", `${geom.bubbleOffsetX}px`);
         layer.style.setProperty("--bubble-offset-y", `${geom.bubbleOffsetY}px`);
 
-        // Palette vive selon le style d'attaque (jaune/orange/rouge, ou doré flamboyant en Super Coup)
         if (isSuper) {
           dom.impactStarOuter.setAttribute("fill", "#ef4444");
           dom.impactStarInner.setAttribute("fill", "#fde047");
@@ -1930,13 +2154,11 @@
         if (isSuper) layer.classList.add("is-super");
         layer.classList.add("active");
 
-        // 2. Réaction du monstre au même instant (recul + écrasement + flash)
         const villain = dom.villainContainer;
         villain.classList.remove("villain-hit", "villain-taunt");
         void villain.offsetWidth;
         villain.classList.add("villain-hit");
 
-        // 3. Micro-tremblement court de l'arène
         dom.arena.classList.remove("arena-shake", "arena-shake-super");
         void dom.arena.offsetWidth;
         dom.arena.classList.add(isSuper ? "arena-shake-super" : "arena-shake");
@@ -1964,7 +2186,7 @@
       }
 
       /* ======================================================================
-         9. LOGIQUE DE COMBAT & PROGRESSION (CHORÉGRAPHIE EN 3 TEMPS)
+         9. LOGIQUE DE COMBAT & PROGRESSION
          ====================================================================== */
       function startLevel(levelId) {
         clearAttackTimers();
@@ -1979,6 +2201,7 @@
         dom.impactLayer.classList.remove("active", "is-super");
         dom.tauntBubble.classList.remove("show");
         dom.arena.classList.remove("arena-shake", "arena-shake-super");
+        hideHint();
         restoreHeroIdle();
         updateHeroBelt(lvl.belt);
         renderVillain(lvl);
@@ -1991,7 +2214,7 @@
       function appendDigit(digit) {
         if (state.isBusy || isAnyModalOpen()) return;
         if (state.userInput.length >= 3) return;
-        sfx.tap();
+        SoundEngine.tap();
         state.userInput += digit;
         renderEquation();
       }
@@ -1999,7 +2222,7 @@
       function eraseDigit() {
         if (state.isBusy || isAnyModalOpen()) return;
         if (state.userInput.length === 0) return;
-        sfx.tap();
+        SoundEngine.tap();
         state.userInput = state.userInput.slice(0, -1);
         renderEquation();
       }
@@ -2024,18 +2247,16 @@
       }
 
       function handleCorrectAnswer() {
-        // Réinitialisation propre si Noa répond très vite pendant la phase 3 de l'attaque précédente
         clearAttackTimers();
+        hideHint(); // Masque automatiquement l'indice dès qu'une bonne réponse est validée
 
         state.isBusy = true;
         const nextCombo = state.combo + 1;
         const isSuper = nextCombo >= 5;
         const damage = isSuper ? 2 : 1;
 
-        // En Super Coup, on remet le combo logique à 0 dès le coup parti pour que la réponse suivante reparte proprement à 1
         state.combo = isSuper ? 0 : nextCombo;
 
-        // Choix du style d'attaque (alternance coup de poing / coup de pied, et coup sauté en Super Coup)
         let attackStyle;
         if (isSuper) {
           attackStyle = "super-kick";
@@ -2046,8 +2267,7 @@
 
         const geom = measureStrikeGeometry();
 
-        // ---- PHASE 1 (0 ms -> 170 ms) : Élan & Frappe vers le monstre ----
-        sfx.whoosh();
+        // Phase 1 (0 -> 170 ms) : Élan & frappe vers le monstre
         triggerHeroAttackPose(attackStyle, geom.attackDist);
 
         if (isSuper) {
@@ -2056,34 +2276,31 @@
           setFeedback("Bien joué Noa !", "great");
         }
 
-        // ---- PHASE 2 (170 ms -> 260 ms) : Impact pile sur le corps du monstre ----
+        // Phase 2 (170 -> 260 ms) : Impact pile sur le corps du monstre + son synchronisé
         scheduleTimer(() => {
           state.villainHp = Math.max(0, state.villainHp - damage);
 
-          if (isSuper) sfx.superHit();
-          else sfx.hit();
+          if (isSuper) SoundEngine.superHit();
+          else SoundEngine.hit();
 
           const word = isSuper ? "SUPER COUP !" : HIT_WORDS[randInt(0, HIT_WORDS.length - 1)];
           triggerImpactEffects(geom, { isSuper, word, damage, attackStyle });
           renderHud(isSuper ? 5 : state.combo);
         }, 170);
 
-        // ---- PHASE 3 (260 ms -> 450 ms) : Passage au calcul suivant & retour en garde ----
+        // Phase 3 (260 -> 450 ms) : Calcul suivant & retour en garde
         scheduleTimer(() => {
           if (state.villainHp <= 0) {
-            // Laisse savourer l'animation de KO avant d'ouvrir la modale de victoire
             scheduleTimer(() => {
               restoreHeroIdle();
               handleVictory();
-            }, 220);
+            }, 240);
           } else {
-            // Débloque immédiatement dès 260 ms pour les enfants très rapides
             state.isBusy = false;
             nextQuestion();
           }
         }, 260);
 
-        // Fin de la phase 3 (450 ms) : Noa revient en posture de garde et la jauge Super se remet à 0
         scheduleTimer(() => {
           restoreHeroIdle();
           dom.impactLayer.classList.remove("active", "is-super");
@@ -2095,7 +2312,7 @@
       }
 
       function handleWrongAnswer() {
-        sfx.miss();
+        SoundEngine.miss();
         state.combo = 0;
         state.userInput = "";
         renderHud();
@@ -2103,10 +2320,10 @@
 
         triggerVillainTaunt(TAUNT_WORDS[randInt(0, TAUNT_WORDS.length - 1)]);
         setFeedback(ENCOURAGEMENTS[randInt(0, ENCOURAGEMENTS.length - 1)], "encouraging");
+        showHintForCurrentQuestion();
       }
 
       function handleVictory() {
-        sfx.win();
         const lvl = LEVELS[state.currentLevelId - 1];
 
         if (!state.completedLevels.includes(lvl.id)) {
@@ -2118,14 +2335,24 @@
         saveProgress();
 
         if (lvl.id === 8) {
+          // Écran spécial Grand Maître Karatéka au niveau 8
+          SoundEngine.grandWin();
+          dom.victoryCard.classList.add("grand-master");
           dom.victoryTrophy.textContent = "👑";
-          dom.victoryTitle.textContent = "Maître Suprême du Karaté Maths !";
-          dom.victoryMessage.textContent = `Incroyable Noa ! Tu as vaincu ${lvl.name} et décroché la ceinture noire !`;
-          dom.btnNextLevel.textContent = "Choisir un niveau";
+          dom.victoryTitle.textContent = "Grand Maître Karatéka !";
+          dom.victoryMessage.textContent =
+            `Incroyable Noa ! Tu as vaincu ${lvl.name} et triomphé des 8 défis du dojo. ` +
+            `Tu maîtrises le calcul mental comme un vrai champion !`;
+          dom.btnVictoryReplay.textContent = "Rejouer Méga-Beurk";
+          dom.btnNextLevel.textContent = "🥋 Choisir un niveau";
         } else {
+          SoundEngine.win();
+          dom.victoryCard.classList.remove("grand-master");
           dom.victoryTrophy.textContent = "🏆";
-          dom.victoryTitle.textContent = `Bravo Noa !`;
-          dom.victoryMessage.textContent = `Tu as mis K.O. ${lvl.name} ! Le niveau ${lvl.id + 1} (nouvelle ceinture !) est débloqué.`;
+          dom.victoryTitle.textContent = "Bravo Noa !";
+          dom.victoryMessage.textContent =
+            `Tu as mis K.O. ${lvl.name} ! Le niveau ${lvl.id + 1} (nouvelle ceinture !) est maintenant débloqué.`;
+          dom.btnVictoryReplay.textContent = "Rejouer";
           dom.btnNextLevel.textContent = "Niveau Suivant ▶";
         }
 
@@ -2185,8 +2412,13 @@
       }
 
       /* ======================================================================
-         11. ÉCOUTEURS D'ÉVÉNEMENTS (TACTILE + CLAVIER PHYSIQUE)
+         11. ÉCOUTEURS D'ÉVÉNEMENTS (TACTILE, CLAVIER & DÉBLOCAGE AUDIO)
          ====================================================================== */
+      // Débloque AudioContext dès la première interaction tactile ou clavier
+      ["pointerdown", "touchstart", "keydown"].forEach((evtName) => {
+        document.addEventListener(evtName, () => SoundEngine.unlock(), { passive: true });
+      });
+
       dom.numpad.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
@@ -2229,6 +2461,7 @@
 
       dom.btnLevels.addEventListener("click", () => {
         dom.btnLevels.blur();
+        SoundEngine.tap();
         renderLevelsModal();
         openModal(dom.levelsModal);
       });
@@ -2241,6 +2474,7 @@
 
       dom.btnParent.addEventListener("click", () => {
         dom.btnParent.blur();
+        SoundEngine.tap();
         state.parentUnlocked = !state.parentUnlocked;
         saveProgress();
         renderHud();
@@ -2257,6 +2491,10 @@
         state.soundEnabled = !state.soundEnabled;
         saveProgress();
         renderHud();
+        if (state.soundEnabled) {
+          SoundEngine.unlock();
+          SoundEngine.tap();
+        }
       });
 
       dom.btnVictoryReplay.addEventListener("click", () => {
