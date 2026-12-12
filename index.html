@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Karaté Maths : Le Défi de Noa</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & RESET MOBILE-FIRST / TABLET-FIRST
+       ========================================================================== */
+    :root {
+      --bg-dojo-sky: #fdf6e3;
+      --wood-dark: #8c5a2b;
+      --ink: #1e293b;
+      --muted: #5f657a;
+      --primary: #e63946;
+      --primary-dark: #b91c2b;
+      --accent-gold: #ffb703;
+      --accent-green: #22c55e;
+      --accent-green-dark: #15803d;
+      --accent-blue: #2563eb;
+      --shadow-soft: 0 6px 18px rgba(34, 37, 51, 0.12);
+      --radius-lg: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-dojo-sky);
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       2. STRUCTURE GLOBALE (HEADER + 45% ARÈNE + 55% DOJO DE CALCUL)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 45fr) minmax(0, 55fr);
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%);
+    }
+
+    /* --- Barre supérieure fine (Header) --- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #232738;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 20;
+      min-height: 44px;
+    }
+
+    .level-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .level-pill {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .level-title {
+      font-weight: 700;
+      font-size: clamp(0.82rem, 2.3vw, 1rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-header:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-header:active { transform: scale(0.95); }
+
+    .btn-parent.unlocked {
+      background: rgba(34, 197, 94, 0.28);
+      color: #bbf7d0;
+    }
+
+    /* ==========================================================================
+       3. ZONE HAUTE (45%) — L'ARÈNE DE COMBAT DOJO
+       ========================================================================== */
+    .arena {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 6px 12px 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(230, 57, 70, 0.14) 0 18%, transparent 18.5%),
+        repeating-linear-gradient(90deg, transparent 0 58px, rgba(140, 90, 43, 0.08) 58px 60px),
+        linear-gradient(180deg, #fff8eb 0%, #f3e4c3 75%, #d8ab72 75%, #ba834a 100%);
+      border-bottom: 4px solid var(--wood-dark);
+      min-height: 0;
+    }
+
+    /* Micro-tremblement de l'arène au moment de l'impact */
+    .arena.arena-shake {
+      animation: arenaShake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .arena.arena-shake-super {
+      animation: arenaShakeSuper 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes arenaShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(3px, 2px); }
+      50% { transform: translate(-4px, -2px); }
+      75% { transform: translate(2px, -1px); }
+    }
+
+    @keyframes arenaShakeSuper {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(6px, 3px); }
+      40% { transform: translate(-6px, -4px); }
+      60% { transform: translate(4px, -2px); }
+      80% { transform: translate(-3px, 2px); }
+    }
+
+    /* HUD (Combo + PV Méchant) */
+    .arena-hud {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      align-items: start;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .hud-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(35, 39, 56, 0.14);
+      border-radius: 12px;
+      padding: 4px 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .hud-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.68rem, 1.8vw, 0.84rem);
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .combo-pips {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      height: 11px;
+    }
+
+    .combo-pip {
+      background: #e2e8f0;
+      border-radius: 999px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .combo-pip.filled {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+      transform: scaleY(1.1);
+    }
+
+    .combo-pip.super {
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      animation: pulseSuper 0.4s ease infinite alternate;
+    }
+
+    @keyframes pulseSuper {
+      from { transform: scale(1); }
+      to   { transform: scale(1.1); }
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 13px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hp-fill.high { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .hp-fill.mid  { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .hp-fill.low  { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    /* Scène des combattants */
+    .combat-stage {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 4px clamp(6px, 4vw, 34px) 8px;
+    }
+
+    .fighter-slot {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .fighter-slot::after {
+      content: "";
+      width: 72%;
+      height: 10px;
+      background: rgba(68, 40, 14, 0.26);
+      border-radius: 50%;
+      margin-top: -5px;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    /* Noa : taille FIXE quel que soit le niveau */
+    .hero-wrap {
+      position: relative;
+      height: clamp(76px, 21dvh, 145px);
+      max-height: 82%;
+      aspect-ratio: 140 / 150;
+      max-width: 38vw;
+      z-index: 6;
+      transform-origin: bottom center;
+      --attack-dist: 120px;
+    }
+
+    /* Méchant : hauteur proportionnelle définie par JS (38% à 92%) */
+    .villain-wrap {
+      position: relative;
+      height: 38%;
+      max-height: 94%;
+      max-width: 52vw;
+      aspect-ratio: 1 / 1;
+      z-index: 3;
+      transform-origin: bottom center;
+      transition: height 0.35s ease;
+    }
+
+    .fighter-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+    }
+
+    /* ==========================================================================
+       POSTURES & CHORÉGRAPHIE D'ATTAQUE DE NOA (3 PHASES : 0 -> 170 -> 260 -> 450 ms)
+       ========================================================================== */
+    /* Garde au repos */
+    .hero-idle {
+      animation: heroIdle 1.9s ease-in-out infinite;
+    }
+
+    @keyframes heroIdle {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50%      { transform: translateY(-3px) scaleY(1.02); }
+    }
+
+    /* Gestion des membres selon la posture d'attaque */
+    .pose-punch-arms,
+    .pose-kick-arms,
+    .pose-kick-legs,
+    .speed-lines,
+    .super-trail {
+      display: none;
+    }
+
+    /* Posture Coup de Poing direct */
+    .hero-wrap.pose-punch .pose-idle-arms { display: none; }
+    .hero-wrap.pose-punch .pose-punch-arms { display: block; }
+    .hero-wrap.pose-punch .speed-lines { display: block; }
+
+    /* Posture Coup de Pied latéral */
+    .hero-wrap.pose-kick .pose-idle-legs,
+    .hero-wrap.pose-kick .pose-idle-arms { display: none; }
+    .hero-wrap.pose-kick .pose-kick-legs,
+    .hero-wrap.pose-kick .pose-kick-arms,
+    .hero-wrap.pose-kick .speed-lines { display: block; }
+
+    /* Posture Coup de Pied Sauté (Super Coup Combo x5) */
+    .hero-wrap.pose-super-kick .pose-idle-legs,
+    .hero-wrap.pose-super-kick .pose-idle-arms { display: none; }
+    .hero-wrap.pose-super-kick .pose-kick-legs,
+    .hero-wrap.pose-super-kick .pose-kick-arms,
+    .hero-wrap.pose-super-kick .speed-lines,
+    .hero-wrap.pose-super-kick .super-trail { display: block; }
+
+    /* Phase 1 (0-170ms = 0-38%) -> Phase 2 maintien impact (38-58%) -> Phase 3 retour (58-100%) */
+    .hero-attack {
+      animation: heroAttackMove 0.45s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+    }
+
+    @keyframes heroAttackMove {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+      38%  { transform: translateX(var(--attack-dist)) translateY(-8px) rotate(6deg) scale(1.08); }
+      58%  { transform: translateX(var(--attack-dist)) translateY(-4px) rotate(4deg) scale(1.04); }
+      100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+    }
+
+    /* Super Coup Sauté : arc plus haut + amplitude flamme */
+    .hero-super-attack {
+      animation: heroSuperMove 0.45s cubic-bezier(0.2, 0.92, 0.3, 1) forwards;
+    }
+
+    @keyframes heroSuperMove {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+      38%  { transform: translateX(var(--attack-dist)) translateY(-24px) rotate(10deg) scale(1.16); }
+      58%  { transform: translateX(var(--attack-dist)) translateY(-14px) rotate(6deg) scale(1.1); }
+      100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .hero-wrap.pose-super-kick .super-trail {
+      animation: trailFlare 0.44s ease forwards;
+    }
+
+    @keyframes trailFlare {
+      0%   { opacity: 0; transform: translateX(-14px) scaleX(0.5); }
+      35%  { opacity: 1; transform: translateX(0) scaleX(1.18); }
+      70%  { opacity: 0.8; transform: translateX(4px) scaleX(1); }
+      100% { opacity: 0; transform: translateX(10px) scaleX(0.4); }
+    }
+
+    /* ==========================================================================
+       CONTENEUR D'IMPACT DYNAMIQUE (POSÉ PILE SUR LE MONSTRE)
+       ========================================================================== */
+    .impact-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+    }
+
+    .impact-layer.active {
+      opacity: 1;
+    }
+
+    /* Étoile / onde de choc SVG centrée sur le point d'impact */
+    .impact-star {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(82px, 16dvh, 130px);
+      height: clamp(82px, 16dvh, 130px);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      overflow: visible;
+    }
+
+    .impact-layer.active .impact-star {
+      animation: starBurst 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    .impact-layer.is-super .impact-star {
+      width: clamp(106px, 21dvh, 165px);
+      height: clamp(106px, 21dvh, 165px);
+    }
+
+    @keyframes starBurst {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-25deg); }
+      35%  { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(8deg); }
+      75%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.05) rotate(14deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(22deg); }
+    }
+
+    /* Bulle BD d'onomatopée juste au-dessus du point d'impact */
+    .impact-bubble {
+      position: absolute;
+      left: var(--bubble-offset-x, 0px);
+      top: var(--bubble-offset-y, -48px);
+      transform: translate(-50%, -50%) scale(0.3);
+      background: #facc15;
+      color: #111827;
+      border: 3px solid #111827;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 3vw, 1.45rem);
+      padding: 5px 14px;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 #111827;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .impact-layer.active .impact-bubble {
+      animation: bubblePop 0.6s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+    }
+
+    .impact-layer.is-super .impact-bubble {
+      background: linear-gradient(135deg, #ef4444, #f59e0b);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #111827;
+      font-size: clamp(1.1rem, 3.6vw, 1.75rem);
+      box-shadow: 5px 5px 0 #111827;
+    }
+
+    @keyframes bubblePop {
+      0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.35) rotate(-8deg); }
+      28%  { opacity: 1; transform: translate(-50%, -58%) scale(1.18) rotate(4deg); }
+      55%  { opacity: 1; transform: translate(-50%, -62%) scale(1) rotate(-2deg); }
+      82%  { opacity: 1; transform: translate(-50%, -68%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -82%) scale(0.9) rotate(0deg); }
+    }
+
+    /* Badge flottant des dégâts (-1 PV / -2 PV !) */
+    .impact-dmg {
+      position: absolute;
+      left: var(--bubble-offset-x, 0px);
+      top: calc(var(--bubble-offset-y, -48px) - 26px);
+      transform: translate(-50%, -50%);
+      font-weight: 900;
+      font-size: clamp(1.05rem, 3.3vw, 1.55rem);
+      color: #dc2626;
+      text-shadow:
+        -2px -2px 0 #ffffff,
+         2px -2px 0 #ffffff,
+        -2px  2px 0 #ffffff,
+         2px  2px 0 #ffffff,
+         0px  3px 5px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .impact-layer.is-super .impact-dmg {
+      font-size: clamp(1.25rem, 3.9vw, 1.85rem);
+      color: #ea580c;
+    }
+
+    .impact-layer.active .impact-dmg {
+      animation: dmgFloat 0.68s ease-out forwards;
+    }
+
+    @keyframes dmgFloat {
+      0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.6); }
+      22%  { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+      75%  { opacity: 1; transform: translate(-50%, -34px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.9); }
+    }
+
+    /* Bulle de moquerie du monstre (mauvaise réponse) */
+    .taunt-bubble {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      background: #ffffff;
+      color: #6b21a8;
+      border: 3px solid #6b21a8;
+      box-shadow: 3px 3px 0 rgba(107, 33, 168, 0.35);
+      font-weight: 900;
+      font-size: clamp(0.86rem, 2.5vw, 1.15rem);
+      padding: 4px 12px;
+      border-radius: 14px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 12;
+    }
+
+    .taunt-bubble.show {
+      animation: tauntPop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tauntPop {
+      0%   { opacity: 0; transform: translate(-50%, -25%) scale(0.4) rotate(-6deg); }
+      25%  { opacity: 1; transform: translate(-50%, -55%) scale(1.1) rotate(3deg); }
+      75%  { opacity: 1; transform: translate(-50%, -62%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -82%) scale(0.9) rotate(0deg); }
+    }
+
+    /* ==========================================================================
+       ANIMATIONS DES MÉCHANTS (AU REPOS, IMPACT & MOQUERIE)
+       ========================================================================== */
+    .anim-float { animation: svgFloat 2.4s ease-in-out infinite; }
+    .anim-drip  { animation: svgDrip 2.1s ease-in-out infinite; transform-origin: center top; }
+    .anim-gas1  { animation: svgGas 3.2s ease-in-out infinite; }
+    .anim-gas2  { animation: svgGas 3.2s ease-in-out 1.2s infinite; }
+    .anim-head1 { animation: svgSway 1.7s ease-in-out infinite; transform-origin: 42px 86px; }
+    .anim-head2 { animation: svgSway 2.0s ease-in-out 0.4s infinite; transform-origin: 70px 84px; }
+    .anim-head3 { animation: svgSway 1.8s ease-in-out 0.9s infinite; transform-origin: 98px 86px; }
+    .anim-fly1  { animation: flyLoopA 2.8s linear infinite; }
+    .anim-fly2  { animation: flyLoopB 3.4s linear infinite; }
+    .anim-fly3  { animation: flyLoopC 2.4s linear infinite; }
+
+    @keyframes svgFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    @keyframes svgDrip {
+      0%, 100% { transform: scaleY(1); }
+      50%      { transform: scaleY(1.22); }
+    }
+
+    @keyframes svgGas {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.72; }
+      50%      { transform: translate(4px, -7px) scale(1.1); opacity: 0.95; }
+    }
+
+    @keyframes svgSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(5deg); }
+    }
+
+    @keyframes flyLoopA {
+      0%   { transform: translate(0px, 0px); }
+      25%  { transform: translate(12px, -9px); }
+      50%  { transform: translate(20px, 3px); }
+      75%  { transform: translate(7px, 9px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    @keyframes flyLoopB {
+      0%   { transform: translate(0px, 0px); }
+      25%  { transform: translate(-14px, 7px); }
+      50%  { transform: translate(-20px, -8px); }
+      75%  { transform: translate(-6px, -12px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    @keyframes flyLoopC {
+      0%   { transform: translate(0px, 0px); }
+      33%  { transform: translate(10px, 10px); }
+      66%  { transform: translate(-10px, 6px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    /* Réaction à l'impact : recul marqué + écrasement élastique + flash blanc/rouge */
+    .villain-hit {
+      animation: villainHitElastic 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes villainHitElastic {
+      0%   { transform: translateX(0) scale(1, 1); filter: brightness(1); }
+      18%  { transform: translateX(20px) scale(0.84, 1.16) rotate(7deg); filter: brightness(2.5) drop-shadow(0 0 14px #ef4444); }
+      42%  { transform: translateX(12px) scale(1.12, 0.88) rotate(-4deg); filter: sepia(1) hue-rotate(-52deg) saturate(3.5) brightness(1.35); }
+      70%  { transform: translateX(-5px) scale(0.96, 1.04) rotate(2deg); filter: brightness(1.15); }
+      100% { transform: translateX(0) scale(1, 1) rotate(0deg); filter: brightness(1); }
+    }
+
+    /* Moquerie du monstre sur mauvaise réponse */
+    .villain-taunt {
+      animation: villainTaunt 0.48s ease;
+    }
+
+    @keyframes villainTaunt {
+      0%, 100% { transform: scale(1) translateY(0); }
+      28% { transform: scale(1.09, 0.91) translateY(4px); }
+      58% { transform: scale(0.95, 1.07) translateY(-11px) rotate(-3deg); }
+      80% { transform: scale(1.03, 0.97) translateY(0) rotate(2deg); }
+    }
+
+    /* ==========================================================================
+       4. ZONE BASSE (55%) — LE DOJO DE CALCUL
+       ========================================================================== */
+    .calc-dojo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 8px 14px 12px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      min-height: 0;
+    }
+
+    .equation-panel {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 1.5dvh, 14px) 16px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.2vw, 16px);
+      font-size: clamp(1.8rem, 5.8vw, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    /* Zone de réponse en DIV (sans <input> pour bloquer le clavier virtuel) */
+    .answer-box {
+      min-width: clamp(64px, 15vw, 96px);
+      height: clamp(44px, 7dvh, 62px);
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 3px solid var(--accent-blue);
+      background: #eff6ff;
+      color: var(--accent-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.7rem, 5.4vw, 2.75rem);
+      font-weight: 900;
+      box-shadow: inset 0 2px 5px rgba(37, 99, 235, 0.12), 0 0 0 4px rgba(37, 99, 235, 0.12);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .answer-box.empty::after {
+      content: "?";
+      opacity: 0.45;
+      animation: blinkCursor 1.1s ease-in-out infinite;
+    }
+
+    .answer-box.error-shake {
+      border-color: var(--primary);
+      background: #fef2f2;
+      color: var(--primary);
+      animation: shakeSmall 0.35s ease;
+    }
+
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 0.28; }
+      50%      { opacity: 0.75; }
+    }
+
+    @keyframes shakeSmall {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .feedback-line {
+      min-height: 20px;
+      font-size: clamp(0.76rem, 2.1vw, 0.94rem);
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      transition: color 0.2s ease;
+    }
+
+    .feedback-line.encouraging { color: var(--primary-dark); }
+    .feedback-line.great       { color: var(--accent-green-dark); }
+
+    /* Pavé numérique tactile 3x4 */
+    .numpad {
+      width: 100%;
+      max-width: 390px;
+      flex: 1;
+      max-height: 265px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: clamp(6px, 1.2dvh, 10px);
+      margin-top: 6px;
+    }
+
+    .key-btn {
+      background: #ffffff;
+      color: var(--ink);
+      font-size: clamp(1.25rem, 3.8vw, 1.7rem);
+      font-weight: 800;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
+    }
+
+    .key-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .key-btn.key-erase {
+      background: #fff1f2;
+      color: var(--primary-dark);
+      border-color: #fecdd3;
+      box-shadow: 0 4px 0 #fda4af;
+      font-size: clamp(1.15rem, 3.4vw, 1.5rem);
+    }
+
+    .key-btn.key-erase:active {
+      box-shadow: 0 1px 0 #fda4af;
+      background: #ffe4e6;
+    }
+
+    .key-btn.key-ok {
+      background: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green-dark);
+      box-shadow: 0 4px 0 var(--accent-green-dark);
+      font-size: clamp(1.1rem, 3.3vw, 1.45rem);
+      letter-spacing: 0.5px;
+    }
+
+    .key-btn.key-ok:active {
+      box-shadow: 0 1px 0 var(--accent-green-dark);
+      background: #16a34a;
+    }
+
+    /* ==========================================================================
+       5. MODALES (NIVEAUX & VICTOIRE)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      transform: scale(0.94);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .btn-close {
+      background: #f1f5f9;
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .levels-grid { grid-template-columns: 1fr; }
+    }
+
+    .level-card-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .level-card-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .level-card-btn.current   { border-color: var(--primary); background: #fff5f5; }
+    .level-card-btn.completed { border-color: #86efac; background: #f0fdf4; }
+    .level-card-btn:disabled  { opacity: 0.5; cursor: not-allowed; }
+
+    .level-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .level-card-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .victory-card {
+      text-align: center;
+      align-items: center;
+      padding: 26px 22px;
+    }
+
+    .victory-trophy {
+      font-size: 3.4rem;
+      line-height: 1;
+      animation: bounceTrophy 0.9s ease infinite alternate;
+    }
+
+    @keyframes bounceTrophy {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-6px) scale(1.06); }
+    }
+
+    .victory-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .btn-cta {
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      background: var(--accent-green);
+      box-shadow: 0 4px 0 var(--accent-green-dark);
+    }
+
+    .btn-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-green-dark); }
+
+    .btn-secondary {
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #e2e8f0;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .btn-secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== BARRE SUPÉRIEURE (HEADER) ==================== -->
+    <header class="top-bar">
+      <div class="level-badge">
+        <span class="level-pill" id="headerLevelNum">Niv. 1</span>
+        <span class="level-title" id="headerVillainName">Baveux-Junior</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="btnSound" title="Activer/Couper les sons">🔊</button>
+        <button type="button" class="btn-header" id="btnLevels">🥋 Niveaux</button>
+        <button type="button" class="btn-header btn-parent" id="btnParent" title="Mode Parent : tout débloquer">🔒 Parent</button>
+      </div>
+    </header>
+
+    <!-- ==================== ZONE HAUTE (45%) : ARÈNE DE COMBAT ==================== -->
+    <section class="arena" id="arena" aria-label="Arène de combat">
+      <div class="arena-hud">
+        <!-- Jauge Combo du Héros -->
+        <div class="hud-box">
+          <div class="hud-label-row">
+            <span>🔥 Combo Noa</span>
+            <span id="comboText">0 / 5</span>
+          </div>
+          <div class="combo-pips" id="comboPips">
+            <div class="combo-pip"></div>
+            <div class="combo-pip"></div>
+            <div class="combo-pip"></div>
+            <div class="combo-pip"></div>
+            <div class="combo-pip"></div>
+          </div>
+        </div>
+
+        <!-- Barre de vie du Méchant -->
+        <div class="hud-box">
+          <div class="hud-label-row">
+            <span id="hudVillainLabel">👾 Baveux-Junior</span>
+            <span id="hpText">15 / 15 PV</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill high" id="hpFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scène des combattants + Couche d'impact dynamique sur le monstre -->
+      <div class="combat-stage" id="combatStage">
+        <!-- Conteneur d'impact positionné dynamiquement sur le corps du monstre -->
+        <div class="impact-layer" id="impactLayer" aria-hidden="true">
+          <svg class="impact-star" id="impactStar" viewBox="0 0 120 120">
+            <!-- Onde de choc extérieure -->
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="10 8" opacity="0.9"/>
+            <!-- Étoile BD principale (couleurs mises à jour selon coup normal / super coup) -->
+            <polygon id="impactStarOuter"
+              points="60,4 72,34 104,18 85,48 116,62 84,74 102,104 71,88 60,116 49,88 18,104 36,74 4,62 35,48 16,18 48,34"
+              fill="#f97316" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon id="impactStarInner"
+              points="60,20 68,42 90,32 76,52 98,62 76,70 88,90 67,78 60,100 53,78 32,90 44,70 22,62 44,52 30,32 52,42"
+              fill="#fef08a"/>
+            <circle cx="60" cy="60" r="11" fill="#ffffff"/>
+          </svg>
+          <div class="impact-bubble" id="impactBubble">PAF !</div>
+          <div class="impact-dmg" id="impactDmg">-1 PV</div>
+        </div>
+
+        <!-- Bulle de moquerie positionnée au-dessus du monstre -->
+        <div class="taunt-bubble" id="tauntBubble" aria-hidden="true">😜 Beurk !</div>
+
+        <!-- Héros : Noa (taille fixe, multi-postures d'attaque) -->
+        <div class="fighter-slot">
+          <div class="hero-wrap hero-idle" id="heroContainer">
+            <svg class="fighter-svg" viewBox="0 0 140 150" aria-label="Noa, petit garçon blond karatéka">
+              <defs>
+                <linearGradient id="superTrailGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0"/>
+                  <stop offset="45%" stop-color="#f97316" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="1"/>
+                </linearGradient>
+                <linearGradient id="noaHairGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="100%" stop-color="#eab308"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Traînée d'énergie dorée/orangée (visible en Super Coup combo x5) -->
+              <g class="super-trail">
+                <path d="M-42 50 Q12 36 62 54 Q18 64 -34 68 Z" fill="url(#superTrailGrad)"/>
+                <path d="M-50 82 Q8 68 68 84 Q14 96 -40 98 Z" fill="url(#superTrailGrad)"/>
+                <path d="M-28 112 Q22 100 72 114 Q22 124 -20 126 Z" fill="url(#superTrailGrad)"/>
+                <circle cx="128" cy="82" r="16" fill="#fde047" opacity="0.7"/>
+              </g>
+
+              <!-- Lignes de vitesse pendant l'élan -->
+              <g class="speed-lines" opacity="0.8">
+                <line x1="-22" y1="45" x2="26" y2="45" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="-32" y1="74" x2="20" y2="74" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <line x1="-18" y1="102" x2="28" y2="102" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- JAMBES EN GARDE / COUP DE POING -->
+              <g class="pose-idle-legs">
+                <path d="M52 102 L34 134 L48 136 L64 106 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M35 134 Q24 138 25 143 Q36 146 46 140 L46 134 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M74 102 L94 134 L109 132 L89 100 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M94 133 Q106 132 115 138 Q114 144 96 141 L93 135 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- JAMBES EN COUP DE PIED LATÉRAL / COUP SAUTÉ -->
+              <g class="pose-kick-legs">
+                <!-- Jambe d'appui (ou repliée en saut) -->
+                <path d="M54 102 L44 133 L58 135 L67 105 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M44 133 Q33 136 35 142 Q46 145 56 139 L56 134 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- Jambe tendue en grand coup de pied vers le monstre -->
+                <path d="M76 96 L124 79 L127 93 L78 109 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M124 80 Q137 74 141 82 Q140 93 126 92 Z" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- BRAS EN GARDE -->
+              <g class="pose-idle-arms">
+                <path d="M46 66 L26 78 L42 86" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M46 66 L26 78 L42 86" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="44" cy="86" r="7" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- BRAS PENDANT COUP DE PIED (équilibre) -->
+              <g class="pose-kick-arms">
+                <path d="M46 65 L24 58" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+                <path d="M46 65 L24 58" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="22" cy="57" r="6.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- BRAS ARRIÈRE HIKITE PENDANT COUP DE POING -->
+              <g class="pose-punch-arms">
+                <path d="M46 68 L28 84 L42 90" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M46 68 L28 84 L42 90" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="44" cy="90" r="6.8" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- Veste de kimono blanc -->
+              <path d="M43 60 L92 60 L98 106 L40 106 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M56 60 L71 84 L84 60" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+              <path d="M56 60 L71 84 L84 60" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Ceinture dynamique selon le niveau actif -->
+              <g id="noaBeltGroup">
+                <rect id="noaBeltBand" x="41" y="88" width="56" height="9" rx="3" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+                <path id="noaBeltTailLeft" d="M68 94 L59 114 L67 116 L73 96 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+                <path id="noaBeltTailRight" d="M74 94 L83 114 L75 116 L70 96 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+                <circle id="noaBeltKnot" cx="71" cy="92.5" r="5.5" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- Bras avant en garde -->
+              <g class="pose-idle-arms">
+                <path d="M88 67 L116 62" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+                <path d="M88 67 L116 62" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="118" cy="61" r="7.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- Bras avant tendu en DIRECT DU DROIT (Coup de poing) -->
+              <g class="pose-punch-arms">
+                <path d="M88 67 L135 64" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+                <path d="M88 67 L135 64" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="137" cy="64" r="8.5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.8"/>
+              </g>
+
+              <!-- Bras avant en garde pendant coup de pied -->
+              <g class="pose-kick-arms">
+                <path d="M86 67 L106 54" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+                <path d="M86 67 L106 54" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="108" cy="53" r="7" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              </g>
+
+              <!-- Tête du petit garçon blond -->
+              <ellipse cx="67" cy="40" rx="23" ry="22" fill="#f7c8a4" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="44" cy="42" r="5" fill="#f7c8a4" stroke="#1e293b" stroke-width="2.5"/>
+              <ellipse cx="56" cy="47" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/>
+              <ellipse cx="81" cy="47" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/>
+
+              <!-- Cheveux blonds en épis dynamiques -->
+              <path d="M43 37 Q40 20 52 16 L50 8 L63 14 L70 4 L77 15 L91 10 L86 22 Q94 28 89 36 Q82 26 71 27 Q62 23 53 29 Q47 29 43 37 Z"
+                    fill="url(#noaHairGrad)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+
+              <!-- Yeux expressifs & sourcils déterminés -->
+              <ellipse cx="62" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
+              <circle cx="61" cy="38.5" r="1.3" fill="#ffffff"/>
+              <ellipse cx="78" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
+              <circle cx="77" cy="38.5" r="1.3" fill="#ffffff"/>
+              <path d="M56 33 L66 35.5 M84 33 L74 35.5" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M64 49 Q71 54 78 49" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Méchant : SVG détaillé généré dynamiquement (taille croissante 1 -> 8) -->
+        <div class="fighter-slot">
+          <div class="villain-wrap" id="villainContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ZONE BASSE (55%) : DOJO DE CALCUL ==================== -->
+    <main class="calc-dojo" aria-label="Dojo de calcul">
+      <div class="equation-panel">
+        <div class="equation-row" id="equationRow"></div>
+        <div class="feedback-line" id="feedbackLine">Tape ta réponse et appuie sur OK !</div>
+      </div>
+
+      <!-- Pavé numérique tactile ergonomique (grille 3x4) -->
+      <div class="numpad" id="numpad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-erase" data-action="erase" aria-label="Effacer">⌫</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-ok" data-action="submit">OK</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALE : SÉLECTION DES 8 NIVEAUX ==================== -->
+  <div class="modal-backdrop" id="levelsModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🥋 Choisis ton adversaire</h2>
+        <button type="button" class="btn-close" id="btnCloseLevels" aria-label="Fermer">✕</button>
+      </div>
+      <div class="levels-grid" id="levelsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : ÉCRAN DE VICTOIRE ==================== -->
+  <div class="modal-backdrop" id="victoryModal" aria-hidden="true">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy" id="victoryTrophy">🏆</div>
+      <h2 class="modal-title" id="victoryTitle">Bravo Noa !</h2>
+      <p class="victory-text" id="victoryMessage"></p>
+      <div class="victory-actions">
+        <button type="button" class="btn-secondary" id="btnVictoryReplay">Rejouer</button>
+        <button type="button" class="btn-cta" id="btnNextLevel">Niveau Suivant ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. CONFIGURATION DES 8 NIVEAUX, CEINTURES & ÉCHELLES
+         ====================================================================== */
+      const LEVELS = [
+        { id: 1, name: "Baveux-Junior",        hp: 15, belt: "#f8fafc", scalePct: 38, desc: "Additions des copains de 10" },
+        { id: 2, name: "Morve-à-L'œil",        hp: 15, belt: "#facc15", scalePct: 45, desc: "Soustractions des copains de 10" },
+        { id: 3, name: "Crotte-de-Nez Géante", hp: 20, belt: "#fb923c", scalePct: 53, desc: "Copains de 20 (+ et -)" },
+        { id: 4, name: "Putois-Puant",         hp: 20, belt: "#22c55e", scalePct: 61, desc: "Dizaines entières (10 à 100)" },
+        { id: 5, name: "Crache-Limace",        hp: 25, belt: "#3b82f6", scalePct: 69, desc: "Additions des copains de 9" },
+        { id: 6, name: "Roi-Poubelle",         hp: 25, belt: "#78350f", scalePct: 77, desc: "Mélange des niveaux 1 à 4" },
+        { id: 7, name: "Hydre-Vomi",           hp: 30, belt: "#ef4444", scalePct: 85, desc: "Mélange des niveaux 1 à 5" },
+        { id: 8, name: "Méga-Beurk",           hp: 35, belt: "#111827", scalePct: 92, desc: "Boss final : tous les calculs !" }
+      ];
+
+      const STORAGE_KEY = "karate_maths_noa_v1";
+
+      const ENCOURAGEMENTS = [
+        "Presque ! Réessaie !",
+        "Pas loin ! Concentre-toi Noa !",
+        "Tu peux y arriver, essaie encore !",
+        "Oups ! Vérifie bien ton calcul !"
+      ];
+
+      const HIT_WORDS = ["KIAI !", "PAF !", "BAM !", "TCHAC !"];
+      const TAUNT_WORDS = ["😜 Beurk !", "😝 Raté !", "🤭 Hi hi !", "🤪 Bleh !"];
+
+      /* ======================================================================
+         2. ÉTAT DU JEU & TIMERS D'ANIMATION
+         ====================================================================== */
+      const state = {
+        currentLevelId: 1,
+        unlockedLevel: 1,
+        completedLevels: [],
+        parentUnlocked: false,
+        soundEnabled: true,
+
+        villainHp: 15,
+        villainMaxHp: 15,
+        combo: 0,
+        userInput: "",
+        currentQuestion: null,
+        lastQuestionSignature: null,
+        isBusy: false,
+        attackStyleIndex: 0
+      };
+
+      // Stockage des timers actifs pour réinitialisation propre en cas de réponses très rapides
+      let activeTimers = [];
+
+      function scheduleTimer(fn, delay) {
+        const id = setTimeout(() => {
+          activeTimers = activeTimers.filter((t) => t !== id);
+          fn();
+        }, delay);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function clearAttackTimers() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      /* ======================================================================
+         3. RÉFÉRENCES DOM
+         ====================================================================== */
+      const dom = {
+        headerLevelNum: document.getElementById("headerLevelNum"),
+        headerVillainName: document.getElementById("headerVillainName"),
+        btnSound: document.getElementById("btnSound"),
+        btnLevels: document.getElementById("btnLevels"),
+        btnParent: document.getElementById("btnParent"),
+
+        arena: document.getElementById("arena"),
+        combatStage: document.getElementById("combatStage"),
+        comboText: document.getElementById("comboText"),
+        comboPips: Array.from(document.querySelectorAll(".combo-pip")),
+        hudVillainLabel: document.getElementById("hudVillainLabel"),
+        hpText: document.getElementById("hpText"),
+        hpFill: document.getElementById("hpFill"),
+
+        heroContainer: document.getElementById("heroContainer"),
+        noaBeltParts: [
+          document.getElementById("noaBeltBand"),
+          document.getElementById("noaBeltTailLeft"),
+          document.getElementById("noaBeltTailRight"),
+          document.getElementById("noaBeltKnot")
+        ],
+        villainContainer: document.getElementById("villainContainer"),
+
+        impactLayer: document.getElementById("impactLayer"),
+        impactStarOuter: document.getElementById("impactStarOuter"),
+        impactStarInner: document.getElementById("impactStarInner"),
+        impactBubble: document.getElementById("impactBubble"),
+        impactDmg: document.getElementById("impactDmg"),
+        tauntBubble: document.getElementById("tauntBubble"),
+
+        equationRow: document.getElementById("equationRow"),
+        feedbackLine: document.getElementById("feedbackLine"),
+        numpad: document.getElementById("numpad"),
+
+        levelsModal: document.getElementById("levelsModal"),
+        levelsGrid: document.getElementById("levelsGrid"),
+        btnCloseLevels: document.getElementById("btnCloseLevels"),
+
+        victoryModal: document.getElementById("victoryModal"),
+        victoryTrophy: document.getElementById("victoryTrophy"),
+        victoryTitle: document.getElementById("victoryTitle"),
+        victoryMessage: document.getElementById("victoryMessage"),
+        btnVictoryReplay: document.getElementById("btnVictoryReplay"),
+        btnNextLevel: document.getElementById("btnNextLevel")
+      };
+
+      /* ======================================================================
+         4. SAUVEGARDE LOCALSTORAGE
+         ====================================================================== */
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (typeof saved.unlockedLevel === "number") {
+            state.unlockedLevel = Math.min(8, Math.max(1, saved.unlockedLevel));
+          }
+          if (Array.isArray(saved.completedLevels)) {
+            state.completedLevels = saved.completedLevels;
+          }
+          if (typeof saved.parentUnlocked === "boolean") {
+            state.parentUnlocked = saved.parentUnlocked;
+          }
+          if (typeof saved.currentLevelId === "number") {
+            const maxAllowed = state.parentUnlocked ? 8 : state.unlockedLevel;
+            state.currentLevelId = Math.min(maxAllowed, Math.max(1, saved.currentLevelId));
+          }
+          if (typeof saved.soundEnabled === "boolean") {
+            state.soundEnabled = saved.soundEnabled;
+          }
+        } catch (err) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentLevelId: state.currentLevelId,
+            unlockedLevel: state.unlockedLevel,
+            completedLevels: state.completedLevels,
+            parentUnlocked: state.parentUnlocked,
+            soundEnabled: state.soundEnabled
+          }));
+        } catch (err) {}
+      }
+
+      /* ======================================================================
+         5. AUDIO LÉGER (WEB AUDIO API)
+         ====================================================================== */
+      let audioCtx = null;
+
+      function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      const sfx = {
+        tap: () => playTone(520, 0.04, "triangle", 0.04),
+        whoosh: () => playTone(280, 0.09, "sine", 0.04),
+        hit: () => {
+          playTone(190, 0.09, "square", 0.08, 0);
+          playTone(460, 0.12, "triangle", 0.08, 0.04);
+        },
+        superHit: () => {
+          playTone(260, 0.09, "sawtooth", 0.08, 0);
+          playTone(523, 0.11, "triangle", 0.09, 0.05);
+          playTone(880, 0.18, "triangle", 0.1, 0.12);
+        },
+        miss: () => {
+          playTone(210, 0.12, "sawtooth", 0.06, 0);
+          playTone(165, 0.18, "sawtooth", 0.06, 0.1);
+        },
+        win: () => {
+          [523, 659, 784, 1046].forEach((f, idx) => {
+            playTone(f, 0.18, "triangle", 0.09, idx * 0.11);
+          });
+        }
+      };
+
+      /* ======================================================================
+         6. MOTEUR PÉDAGOGIQUE (GÉNÉRATEUR DE CALCULS)
+         ====================================================================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateBaseQuestion(ruleLevel) {
+        switch (ruleLevel) {
+          case 1: {
+            const a = randInt(0, 10);
+            const b = 10 - a;
+            return Math.random() < 0.65
+              ? { left: a, op: "+", right: null, result: 10, answer: b, missing: "right" }
+              : { left: a, op: "+", right: b, result: null, answer: 10, missing: "result" };
+          }
+          case 2: {
+            const a = randInt(0, 10);
+            const b = 10 - a;
+            return Math.random() < 0.55
+              ? { left: 10, op: "-", right: a, result: null, answer: b, missing: "result" }
+              : { left: 10, op: "-", right: null, result: b, answer: a, missing: "right" };
+          }
+          case 3: {
+            const a = randInt(1, 19);
+            const b = 20 - a;
+            const variant = randInt(1, 4);
+            if (variant === 1) return { left: a, op: "+", right: b, result: null, answer: 20, missing: "result" };
+            if (variant === 2) return { left: a, op: "+", right: null, result: 20, answer: b, missing: "right" };
+            if (variant === 3) return { left: 20, op: "-", right: a, result: null, answer: b, missing: "result" };
+            return { left: 20, op: "-", right: null, result: b, answer: a, missing: "right" };
+          }
+          case 4: {
+            const variant = randInt(1, 3);
+            if (variant === 1) {
+              const t1 = randInt(1, 9);
+              const t2 = randInt(1, 10 - t1);
+              return { left: t1 * 10, op: "+", right: t2 * 10, result: null, answer: (t1 + t2) * 10, missing: "result" };
+            }
+            if (variant === 2) {
+              const tTotal = randInt(2, 10);
+              const tSub = randInt(1, tTotal - 1);
+              return { left: tTotal * 10, op: "-", right: tSub * 10, result: null, answer: (tTotal - tSub) * 10, missing: "result" };
+            }
+            const tTotal = randInt(2, 10);
+            const t1 = randInt(1, tTotal - 1);
+            return { left: t1 * 10, op: "+", right: null, result: tTotal * 10, answer: (tTotal - t1) * 10, missing: "right" };
+          }
+          case 5:
+          default: {
+            const a = randInt(2, 9);
+            return Math.random() < 0.5
+              ? { left: 9, op: "+", right: a, result: null, answer: 9 + a, missing: "result" }
+              : { left: a, op: "+", right: 9, result: null, answer: a + 9, missing: "result" };
+          }
+        }
+      }
+
+      function nextQuestion() {
+        const lvl = state.currentLevelId;
+        let q = null;
+        let sig = "";
+
+        for (let attempt = 0; attempt < 25; attempt++) {
+          let poolLevel = lvl;
+          if (lvl === 6) poolLevel = randInt(1, 4);
+          else if (lvl === 7 || lvl === 8) poolLevel = randInt(1, 5);
+
+          q = generateBaseQuestion(poolLevel);
+          sig = `${q.left}${q.op}${q.right}=${q.result}`;
+          if (sig !== state.lastQuestionSignature) break;
+        }
+
+        state.lastQuestionSignature = sig;
+        state.currentQuestion = q;
+        state.userInput = "";
+        renderEquation();
+      }
+
+      /* ======================================================================
+         7. ILLUSTRATIONS VECTORIELLES SVG DES 8 MÉCHANTS + CEINTURE DE NOA
+         ====================================================================== */
+      function updateHeroBelt(beltHex) {
+        dom.noaBeltParts.forEach((el) => el.setAttribute("fill", beltHex));
+      }
+
+      function getVillainSvg(levelId) {
+        switch (levelId) {
+          case 1:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax meet" aria-label="Baveux-Junior">
+                <defs>
+                  <radialGradient id="v1Body" cx="42%" cy="34%" r="65%">
+                    <stop offset="0%" stop-color="#d9f99d"/>
+                    <stop offset="55%" stop-color="#84cc16"/>
+                    <stop offset="100%" stop-color="#4d7c0f"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="60" cy="111" rx="46" ry="7" fill="#65a30d" opacity="0.65"/>
+                <g class="anim-float">
+                  <path d="M22 104 Q14 70 28 45 Q40 22 60 22 Q82 22 93 46 Q106 72 98 104 Q82 114 60 113 Q38 114 22 104 Z"
+                        fill="url(#v1Body)" stroke="#1e293b" stroke-width="3.2"/>
+                  <ellipse cx="42" cy="40" rx="8" ry="4" transform="rotate(-24 42 40)" fill="#ffffff" opacity="0.55"/>
+                  <circle cx="80" cy="78" r="4.5" fill="#bef264" opacity="0.6"/>
+                  <circle cx="44" cy="57" r="13" fill="#ffffff" stroke="#1e293b" stroke-width="2.8"/>
+                  <circle cx="75" cy="54" r="15" fill="#ffffff" stroke="#1e293b" stroke-width="2.8"/>
+                  <circle cx="46" cy="58" r="5" fill="#1e293b"/>
+                  <circle cx="48" cy="56" r="1.8" fill="#ffffff"/>
+                  <circle cx="72" cy="53" r="6" fill="#1e293b"/>
+                  <circle cx="70" cy="50.5" r="2" fill="#ffffff"/>
+                  <path d="M41 82 Q48 76 55 83 Q61 89 67 82 Q73 76 80 83" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                  <path class="anim-drip" d="M64 85 Q67 98 63 102 Q59 102 61 85 Z" fill="#bef264" stroke="#3f6212" stroke-width="1.5"/>
+                </g>
+              </svg>`;
+
+          case 2:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax meet" aria-label="Morve-à-L'œil">
+                <defs>
+                  <linearGradient id="v2Body" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a3b18a"/>
+                    <stop offset="65%" stop-color="#588157"/>
+                    <stop offset="100%" stop-color="#3a5a40"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="60" cy="112" rx="44" ry="6.5" fill="#4d7c0f" opacity="0.5"/>
+                <g class="anim-float">
+                  <path d="M22 106 Q16 58 34 32 Q60 12 86 32 Q104 58 98 106 Q80 114 60 114 Q40 114 22 106 Z"
+                        fill="url(#v2Body)" stroke="#1e293b" stroke-width="3.2"/>
+                  <path d="M32 39 L53 47 M88 39 L67 47" stroke="#1e293b" stroke-width="4.2" stroke-linecap="round"/>
+                  <path d="M35 45 Q44 55 54 48 Z" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                  <path d="M85 45 Q76 55 66 48 Z" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                  <circle cx="46" cy="49" r="3" fill="#991b1b"/>
+                  <circle cx="74" cy="49" r="3" fill="#991b1b"/>
+                  <ellipse cx="60" cy="63" rx="14" ry="11" fill="#84a98c" stroke="#1e293b" stroke-width="2.6"/>
+                  <circle cx="54" cy="66" r="3" fill="#1e293b"/>
+                  <circle cx="66" cy="66" r="3" fill="#1e293b"/>
+                  <path d="M40 88 Q60 79 80 88" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                  <path class="anim-drip" d="M62 67 Q71 84 68 99 Q65 108 59 107 Q53 106 55 95 Q57 80 58 67 Z"
+                        fill="#bef264" stroke="#365314" stroke-width="2.2"/>
+                  <ellipse cx="61" cy="96" rx="2.5" ry="5" fill="#ffffff" opacity="0.55"/>
+                </g>
+              </svg>`;
+
+          case 3:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 130 130" preserveAspectRatio="xMidYMax meet" aria-label="Crotte-de-Nez Géante">
+                <defs>
+                  <radialGradient id="v3Body" cx="38%" cy="32%" r="70%">
+                    <stop offset="0%" stop-color="#848c32"/>
+                    <stop offset="60%" stop-color="#5c611e"/>
+                    <stop offset="100%" stop-color="#3b3e11"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="65" cy="121" rx="50" ry="7" fill="#3f6212" opacity="0.45"/>
+                <g class="anim-float">
+                  <path d="M18 112 Q10 92 22 76 Q14 55 34 42 Q40 16 66 18 Q90 12 98 36 Q118 46 110 72 Q122 94 108 114 Q86 122 65 120 Q36 123 18 112 Z"
+                        fill="url(#v3Body)" stroke="#1e293b" stroke-width="3.2"/>
+                  <circle cx="36" cy="88" r="9" fill="#4d5216" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="96" cy="90" r="8" fill="#4d5216" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="65" cy="27" r="7" fill="#707824"/>
+                  <ellipse cx="47" cy="34" rx="7" ry="3.5" transform="rotate(-20 47 34)" fill="#ffffff" opacity="0.42"/>
+                  <ellipse cx="95" cy="56" rx="5" ry="2.5" transform="rotate(35 95 56)" fill="#ffffff" opacity="0.38"/>
+                  <circle cx="48" cy="56" r="14" fill="#fefce8" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="82" cy="53" r="15.5" fill="#fefce8" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="50" cy="56" r="4.2" fill="#dc2626"/>
+                  <circle cx="80" cy="53" r="4.8" fill="#dc2626"/>
+                  <circle cx="50" cy="56" r="1.8" fill="#1e293b"/>
+                  <circle cx="80" cy="53" r="2" fill="#1e293b"/>
+                  <path d="M39 87 Q64 76 92 91 Q76 105 49 101 Z" fill="#1e293b"/>
+                  <line x1="54" y1="84" x2="57" y2="100" stroke="#bef264" stroke-width="2.5"/>
+                  <line x1="76" y1="85" x2="73" y2="99" stroke="#bef264" stroke-width="2.5"/>
+                </g>
+              </svg>`;
+
+          case 4:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 140 135" preserveAspectRatio="xMidYMax meet" aria-label="Putois-Puant">
+                <defs>
+                  <linearGradient id="v4Body" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7c3aed"/>
+                    <stop offset="55%" stop-color="#5b21b6"/>
+                    <stop offset="100%" stop-color="#4c2c1d"/>
+                  </linearGradient>
+                </defs>
+                <g class="anim-gas1">
+                  <circle cx="20" cy="48" r="12" fill="#bef264" opacity="0.72"/>
+                  <circle cx="30" cy="38" r="9" fill="#d9f99d" opacity="0.75"/>
+                  <circle cx="15" cy="36" r="7" fill="#bef264" opacity="0.65"/>
+                </g>
+                <g class="anim-gas2">
+                  <circle cx="122" cy="54" r="13" fill="#bef264" opacity="0.72"/>
+                  <circle cx="112" cy="42" r="9" fill="#d9f99d" opacity="0.78"/>
+                  <circle cx="128" cy="40" r="8" fill="#bef264" opacity="0.65"/>
+                </g>
+                <path d="M96 98 Q132 76 126 48 Q116 32 104 46 Q112 68 92 86 Z"
+                      fill="#5b4636" stroke="#1e293b" stroke-width="3"/>
+                <path d="M114 44 Q122 54 110 72" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M26 116 Q18 68 38 42 L32 28 L49 36 L60 22 L68 36 L82 22 L88 37 L104 30 L98 44 Q118 70 110 116 Q88 124 68 124 Q46 124 26 116 Z"
+                      fill="url(#v4Body)" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+                <path d="M68 36 Q74 52 68 68" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="44" cy="121" rx="13" ry="7" fill="#4c2c1d" stroke="#1e293b" stroke-width="2.5"/>
+                <ellipse cx="92" cy="121" rx="13" ry="7" fill="#4c2c1d" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="52" cy="63" r="9" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="84" cy="63" r="9" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="51" cy="63" r="3.8" fill="#1e293b"/>
+                <circle cx="83" cy="63" r="3.8" fill="#1e293b"/>
+                <path d="M40 52 L59 57 M96 52 L77 57" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M47 88 Q68 99 89 86" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                <polygon points="56,90 60,97 64,91" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                <polygon points="75,90 79,97 83,89" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`;
+
+          case 5:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 140 135" preserveAspectRatio="xMidYMax meet" aria-label="Crache-Limace">
+                <defs>
+                  <radialGradient id="v5Body" cx="45%" cy="40%" r="65%">
+                    <stop offset="0%" stop-color="#22c55e"/>
+                    <stop offset="55%" stop-color="#15803d"/>
+                    <stop offset="100%" stop-color="#14532d"/>
+                  </radialGradient>
+                </defs>
+                <path d="M22 104 Q8 118 28 124 L42 118" fill="#14532d" stroke="#1e293b" stroke-width="3"/>
+                <path d="M118 104 Q132 118 112 124 L98 118" fill="#14532d" stroke="#1e293b" stroke-width="3"/>
+                <ellipse cx="70" cy="86" rx="50" ry="38" fill="url(#v5Body)" stroke="#1e293b" stroke-width="3.2"/>
+                <ellipse cx="70" cy="100" rx="34" ry="20" fill="#86efac" opacity="0.65"/>
+                <circle cx="34" cy="78" r="5" fill="#166534" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="105" cy="76" r="6" fill="#166534" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="28" cy="94" r="4" fill="#166534" stroke="#1e293b" stroke-width="1.8"/>
+                <circle cx="111" cy="95" r="4.5" fill="#166534" stroke="#1e293b" stroke-width="1.8"/>
+                <circle cx="48" cy="48" r="13" fill="#15803d" stroke="#1e293b" stroke-width="3"/>
+                <circle cx="92" cy="48" r="13" fill="#15803d" stroke="#1e293b" stroke-width="3"/>
+                <circle cx="48" cy="48" r="8" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="92" cy="48" r="8" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+                <ellipse cx="48" cy="48" rx="5" ry="2" fill="#1e293b"/>
+                <ellipse cx="92" cy="48" rx="5" ry="2" fill="#1e293b"/>
+                <path d="M30 76 Q70 92 110 76 Q104 94 70 96 Q36 94 30 76 Z" fill="#1e293b"/>
+                <path class="anim-drip" d="M44 87 Q49 104 44 109 Q39 109 41 87 Z" fill="#d9f99d" stroke="#4d7c0f" stroke-width="1.5"/>
+                <path class="anim-drip" d="M92 86 Q97 101 93 105 Q89 105 90 86 Z" fill="#d9f99d" stroke="#4d7c0f" stroke-width="1.5"/>
+                <g class="anim-float">
+                  <path d="M62 43 Q70 30 85 37 Q93 41 88 46 Q74 47 62 43 Z" fill="#facc15" stroke="#1e293b" stroke-width="2.2"/>
+                  <line x1="65" y1="38" x2="61" y2="30" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="69" y1="36" x2="68" y2="28" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="61" cy="30" r="2" fill="#1e293b"/>
+                  <circle cx="68" cy="28" r="2" fill="#1e293b"/>
+                </g>
+              </svg>`;
+
+          case 6:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 150 145" preserveAspectRatio="xMidYMax meet" aria-label="Roi-Poubelle">
+                <defs>
+                  <linearGradient id="v6Bin" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="50%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#475569"/>
+                  </linearGradient>
+                </defs>
+                <path d="M34 52 L116 52 L106 132 L44 132 Z" fill="url(#v6Bin)" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+                <line x1="56" y1="62" x2="60" y2="122" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                <line x1="75" y1="62" x2="75" y2="122" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                <line x1="94" y1="62" x2="90" y2="122" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                <path d="M36 53 Q48 76 58 60 Q72 86 85 59 Q98 78 113 55 Z" fill="#84cc16" stroke="#1e293b" stroke-width="2.2"/>
+                <path d="M36 72 L14 82 L24 102" fill="none" stroke="#65a30d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="8" y="92" width="24" height="22" rx="4" transform="rotate(-15 20 103)" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5"/>
+                <ellipse cx="122" cy="94" rx="18" ry="28" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+                <ellipse cx="122" cy="94" rx="10" ry="18" fill="none" stroke="#475569" stroke-width="2"/>
+                <path d="M126 88 L134 88 L134 100 L126 100" fill="none" stroke="#1e293b" stroke-width="3"/>
+                <path d="M32 54 Q30 24 75 20 Q118 24 116 54 Z" fill="#57534e" stroke="#1e293b" stroke-width="3"/>
+                <g transform="translate(18, 22) rotate(-25)">
+                  <line x1="0" y1="10" x2="26" y2="10" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="8" y1="3" x2="8" y2="17" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="15" y1="4" x2="15" y2="16" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="26,10 34,4 34,16" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+                </g>
+                <path d="M96 34 Q118 28 122 50 Q114 48 106 42 Q112 56 102 62 Q97 48 96 34 Z"
+                      fill="#facc15" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M44 26 L48 6 L64 17 L75 3 L86 17 L102 6 L106 26 Z"
+                      fill="#fbbf24" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="58" cy="43" r="6.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                <circle cx="92" cy="43" r="6.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                <circle cx="57" cy="43" r="3" fill="#dc2626"/>
+                <circle cx="91" cy="43" r="3" fill="#dc2626"/>
+                <path d="M52 88 Q75 102 98 88" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>`;
+
+          case 7:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 155 150" preserveAspectRatio="xMidYMax meet" aria-label="Hydre-Vomi">
+                <defs>
+                  <linearGradient id="v7Body" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a21caf"/>
+                    <stop offset="60%" stop-color="#6b21a8"/>
+                    <stop offset="100%" stop-color="#3b0764"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="77" cy="142" rx="60" ry="7" fill="#84cc16" opacity="0.65"/>
+                <g class="anim-head1">
+                  <path d="M48 92 Q28 64 26 42" fill="none" stroke="#7e22ce" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M48 92 Q28 64 26 42" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  <ellipse cx="26" cy="36" rx="20" ry="17" fill="#9333ea" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="19" cy="32" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="32" cy="30" r="5.5" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="20" cy="32" r="2" fill="#1e293b"/>
+                  <circle cx="31" cy="31" r="2" fill="#1e293b"/>
+                  <path d="M16 44 Q26 52 36 44" fill="#1e293b"/>
+                  <path class="anim-drip" d="M21 47 Q17 65 23 70 Q28 66 26 47 Z" fill="#a3e635" stroke="#365314" stroke-width="1.5"/>
+                </g>
+                <g class="anim-head3">
+                  <path d="M106 92 Q126 64 128 44" fill="none" stroke="#7e22ce" stroke-width="18" stroke-linecap="round"/>
+                  <ellipse cx="128" cy="37" rx="20" ry="17" fill="#9333ea" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="121" cy="32" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="135" cy="33" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="121" cy="32" r="2.2" fill="#dc2626"/>
+                  <circle cx="134" cy="33" r="2.2" fill="#dc2626"/>
+                  <path d="M117 44 Q128 53 139 44" fill="#1e293b"/>
+                  <path class="anim-drip" d="M126 47 Q131 66 125 71 Q120 67 122 47 Z" fill="#bef264" stroke="#365314" stroke-width="1.5"/>
+                </g>
+                <g class="anim-head2">
+                  <path d="M77 88 Q77 52 77 28" fill="none" stroke="#9333ea" stroke-width="22" stroke-linecap="round"/>
+                  <ellipse cx="77" cy="24" rx="24" ry="20" fill="#a855f7" stroke="#1e293b" stroke-width="3.2"/>
+                  <circle cx="67" cy="19" r="6" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                  <circle cx="87" cy="19" r="6" fill="#fef08a" stroke="#1e293b" stroke-width="2.2"/>
+                  <circle cx="67" cy="19" r="2.5" fill="#1e293b"/>
+                  <circle cx="87" cy="19" r="2.5" fill="#1e293b"/>
+                  <path d="M62 32 Q77 45 92 32 Z" fill="#1e293b"/>
+                  <path class="anim-drip" d="M72 36 Q77 58 72 65 Q66 60 69 36 Z" fill="#84cc16" stroke="#365314" stroke-width="1.6"/>
+                </g>
+                <path d="M28 136 Q24 94 50 82 L104 82 Q130 94 126 136 Q102 144 77 144 Q52 144 28 136 Z"
+                      fill="url(#v7Body)" stroke="#1e293b" stroke-width="3.4"/>
+                <path d="M48 92 Q62 114 77 96 Q92 118 106 94" fill="none" stroke="#a3e635" stroke-width="6" stroke-linecap="round"/>
+              </svg>`;
+
+          case 8:
+          default:
+            return `
+              <svg class="fighter-svg" viewBox="0 0 165 160" preserveAspectRatio="xMidYMax meet" aria-label="Méga-Beurk">
+                <defs>
+                  <radialGradient id="v8Body" cx="45%" cy="38%" r="70%">
+                    <stop offset="0%" stop-color="#84cc16"/>
+                    <stop offset="48%" stop-color="#6b21a8"/>
+                    <stop offset="100%" stop-color="#451a03"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="82" cy="152" rx="68" ry="8" fill="#65a30d" opacity="0.65"/>
+                <path d="M32 76 Q8 88 14 118 L28 116 Q26 96 42 88" fill="#581c87" stroke="#1e293b" stroke-width="3.2"/>
+                <path d="M132 76 Q156 88 150 118 L136 116 Q138 96 122 88" fill="#581c87" stroke="#1e293b" stroke-width="3.2"/>
+                <path d="M28 144 Q18 96 32 54 Q46 18 82 16 Q118 18 132 54 Q146 96 136 144 Q112 154 82 154 Q52 154 28 144 Z"
+                      fill="url(#v8Body)" stroke="#1e293b" stroke-width="3.6"/>
+                <path d="M44 26 L34 6 L58 19 L70 3 L82 17 L94 3 L106 19 L130 6 L120 26 Z"
+                      fill="#713f12" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="44" cy="96" r="7" fill="#bef264" stroke="#365314" stroke-width="2.2"/>
+                <circle cx="44" cy="96" r="2.5" fill="#fde047"/>
+                <circle cx="118" cy="102" r="8" fill="#bef264" stroke="#365314" stroke-width="2.2"/>
+                <circle cx="118" cy="102" r="3" fill="#fde047"/>
+                <circle cx="62" cy="126" r="6" fill="#a3e635" stroke="#365314" stroke-width="2"/>
+                <circle cx="104" cy="122" r="5.5" fill="#a3e635" stroke="#365314" stroke-width="2"/>
+                <circle cx="52" cy="40" r="4.5" fill="#bef264" stroke="#365314" stroke-width="1.8"/>
+                <circle cx="56" cy="58" r="10.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.8"/>
+                <circle cx="108" cy="58" r="10.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.8"/>
+                <circle cx="82" cy="44" r="8" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="56" cy="58" r="4" fill="#dc2626"/>
+                <circle cx="108" cy="58" r="4" fill="#dc2626"/>
+                <circle cx="82" cy="44" r="3" fill="#dc2626"/>
+                <path d="M42 45 L66 52 M122 45 L98 52" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                <path d="M46 86 Q82 108 118 86 Q112 118 82 120 Q52 118 46 86 Z" fill="#1e293b"/>
+                <polygon points="55,90 61,103 67,92" fill="#fef9c3"/>
+                <polygon points="76,94 82,107 88,94" fill="#fef9c3"/>
+                <polygon points="97,92 103,103 109,90" fill="#fef9c3"/>
+                <path class="anim-drip" d="M68 112 Q74 134 68 140 Q62 135 64 112 Z" fill="#a3e635" stroke="#365314" stroke-width="1.8"/>
+                <g class="anim-fly1">
+                  <ellipse cx="22" cy="38" rx="3.8" ry="2.6" fill="#0f172a"/>
+                  <ellipse cx="20" cy="34" rx="3" ry="1.8" fill="#e2e8f0" opacity="0.85"/>
+                </g>
+                <g class="anim-fly2">
+                  <ellipse cx="142" cy="42" rx="3.8" ry="2.6" fill="#0f172a"/>
+                  <ellipse cx="144" cy="38" rx="3" ry="1.8" fill="#e2e8f0" opacity="0.85"/>
+                </g>
+                <g class="anim-fly3">
+                  <ellipse cx="84" cy="14" rx="3.5" ry="2.4" fill="#0f172a"/>
+                  <ellipse cx="86" cy="10" rx="2.8" ry="1.6" fill="#e2e8f0" opacity="0.85"/>
+                </g>
+              </svg>`;
+        }
+      }
+
+      function renderVillain(level) {
+        dom.villainContainer.style.height = `${level.scalePct}%`;
+        dom.villainContainer.innerHTML = getVillainSvg(level.id);
+      }
+
+      /* ======================================================================
+         8. RENDU DE L'INTERFACE (ÉQUATION, HUD, IMPACT SUR LE MONSTRE)
+         ====================================================================== */
+      function renderEquation(isError = false) {
+        const q = state.currentQuestion;
+        if (!q) return;
+
+        const makeAnswerBox = () => {
+          const emptyClass = state.userInput.length === 0 ? " empty" : "";
+          const errClass = isError ? " error-shake" : "";
+          return `<div class="answer-box${emptyClass}${errClass}" id="answerBox" aria-live="polite">${state.userInput}</div>`;
+        };
+
+        const leftHtml = `<span>${q.left}</span>`;
+        const opHtml = `<span>${q.op}</span>`;
+        const rightHtml = q.missing === "right" ? makeAnswerBox() : `<span>${q.right}</span>`;
+        const eqHtml = `<span>=</span>`;
+        const resultHtml = q.missing === "result" ? makeAnswerBox() : `<span>${q.result}</span>`;
+
+        dom.equationRow.innerHTML = `${leftHtml}${opHtml}${rightHtml}${eqHtml}${resultHtml}`;
+      }
+
+      // displayComboOverride permet d'afficher brièvement 5/5 lors du Super Coup même si le combo logique est déjà réinitialisé
+      function renderHud(displayComboOverride = null) {
+        const lvl = LEVELS[state.currentLevelId - 1];
+        dom.headerLevelNum.textContent = `Niv. ${lvl.id}`;
+        dom.headerVillainName.textContent = lvl.name;
+        dom.hudVillainLabel.textContent = `👾 ${lvl.name}`;
+
+        const pct = Math.max(0, Math.min(100, (state.villainHp / state.villainMaxHp) * 100));
+        dom.hpText.textContent = `${state.villainHp} / ${state.villainMaxHp} PV`;
+        dom.hpFill.style.width = `${pct}%`;
+        dom.hpFill.classList.remove("high", "mid", "low");
+        if (pct > 50) dom.hpFill.classList.add("high");
+        else if (pct > 25) dom.hpFill.classList.add("mid");
+        else dom.hpFill.classList.add("low");
+
+        const shownCombo = displayComboOverride !== null ? displayComboOverride : state.combo;
+        dom.comboText.textContent = `${shownCombo} / 5`;
+        dom.comboPips.forEach((pip, idx) => {
+          pip.classList.remove("filled", "super");
+          if (idx < shownCombo) {
+            pip.classList.add("filled");
+            if (shownCombo >= 5) pip.classList.add("super");
+          }
+        });
+
+        dom.btnParent.textContent = state.parentUnlocked ? "🔓 Parent" : "🔒 Parent";
+        dom.btnParent.classList.toggle("unlocked", state.parentUnlocked);
+        dom.btnSound.textContent = state.soundEnabled ? "🔊" : "🔇";
+      }
+
+      function setFeedback(text, mode = "") {
+        dom.feedbackLine.textContent = text;
+        dom.feedbackLine.className = "feedback-line" + (mode ? ` ${mode}` : "");
+      }
+
+      // Mesure dynamique du monstre et de Noa pour un impact au pixel près
+      function measureStrikeGeometry() {
+        const stageRect = dom.combatStage.getBoundingClientRect();
+        const heroRect = dom.heroContainer.getBoundingClientRect();
+        const villainRect = dom.villainContainer.getBoundingClientRect();
+
+        // Point d'impact : côté gauche/centre du corps du monstre (là où Noa frappe)
+        const impactX = (villainRect.left - stageRect.left) + villainRect.width * 0.28;
+        const impactY = (villainRect.top - stageRect.top) + villainRect.height * 0.50;
+
+        // Distance exacte à parcourir pour que le poing/pied de Noa touche le monstre
+        const heroStrikeOrigin = (heroRect.right - stageRect.left) - heroRect.width * 0.08;
+        const attackDist = Math.max(24, Math.round(impactX - heroStrikeOrigin));
+
+        // Garde-fou pour que la bulle et le badge ne sortent jamais de la scène sur grand boss ou petit écran
+        const clampedBubbleX = Math.min(stageRect.width - 72, Math.max(68, impactX));
+        const bubbleOffsetX = Math.round(clampedBubbleX - impactX);
+        const minBubbleY = 34;
+        const desiredBubbleY = impactY - Math.max(38, villainRect.height * 0.26);
+        const bubbleOffsetY = Math.round(Math.max(minBubbleY, desiredBubbleY) - impactY);
+
+        return { impactX, impactY, attackDist, bubbleOffsetX, bubbleOffsetY, stageRect, villainRect };
+      }
+
+      function triggerHeroAttackPose(style, attackDist) {
+        const el = dom.heroContainer;
+        el.style.setProperty("--attack-dist", `${attackDist}px`);
+        el.classList.remove("hero-idle", "hero-attack", "hero-super-attack", "pose-punch", "pose-kick", "pose-super-kick");
+        void el.offsetWidth; // Force le redémarrage propre si deux coups s'enchaînent vite
+
+        if (style === "super-kick") {
+          el.classList.add("hero-super-attack", "pose-super-kick");
+        } else if (style === "kick") {
+          el.classList.add("hero-attack", "pose-kick");
+        } else {
+          el.classList.add("hero-attack", "pose-punch");
+        }
+      }
+
+      function restoreHeroIdle() {
+        const el = dom.heroContainer;
+        el.classList.remove("hero-attack", "hero-super-attack", "pose-punch", "pose-kick", "pose-super-kick");
+        void el.offsetWidth;
+        el.classList.add("hero-idle");
+      }
+
+      function triggerImpactEffects(geom, { isSuper, word, damage, attackStyle }) {
+        // 1. Place le conteneur d'impact pile sur le monstre
+        const layer = dom.impactLayer;
+        layer.style.left = `${Math.round(geom.impactX)}px`;
+        layer.style.top = `${Math.round(geom.impactY)}px`;
+        layer.style.setProperty("--bubble-offset-x", `${geom.bubbleOffsetX}px`);
+        layer.style.setProperty("--bubble-offset-y", `${geom.bubbleOffsetY}px`);
+
+        // Palette vive selon le style d'attaque (jaune/orange/rouge, ou doré flamboyant en Super Coup)
+        if (isSuper) {
+          dom.impactStarOuter.setAttribute("fill", "#ef4444");
+          dom.impactStarInner.setAttribute("fill", "#fde047");
+        } else if (attackStyle === "kick") {
+          dom.impactStarOuter.setAttribute("fill", "#f97316");
+          dom.impactStarInner.setAttribute("fill", "#fef08a");
+        } else {
+          dom.impactStarOuter.setAttribute("fill", "#f59e0b");
+          dom.impactStarInner.setAttribute("fill", "#ffffff");
+        }
+
+        dom.impactBubble.textContent = word;
+        dom.impactDmg.textContent = isSuper ? `-${damage} PV !` : `-${damage} PV`;
+
+        layer.classList.remove("active", "is-super");
+        void layer.offsetWidth;
+        if (isSuper) layer.classList.add("is-super");
+        layer.classList.add("active");
+
+        // 2. Réaction du monstre au même instant (recul + écrasement + flash)
+        const villain = dom.villainContainer;
+        villain.classList.remove("villain-hit", "villain-taunt");
+        void villain.offsetWidth;
+        villain.classList.add("villain-hit");
+
+        // 3. Micro-tremblement court de l'arène
+        dom.arena.classList.remove("arena-shake", "arena-shake-super");
+        void dom.arena.offsetWidth;
+        dom.arena.classList.add(isSuper ? "arena-shake-super" : "arena-shake");
+      }
+
+      function triggerVillainTaunt(word) {
+        const stageRect = dom.combatStage.getBoundingClientRect();
+        const villainRect = dom.villainContainer.getBoundingClientRect();
+
+        const tx = Math.min(stageRect.width - 60, Math.max(60, (villainRect.left - stageRect.left) + villainRect.width * 0.48));
+        const ty = Math.max(24, (villainRect.top - stageRect.top) + villainRect.height * 0.14);
+
+        const b = dom.tauntBubble;
+        b.textContent = word;
+        b.style.left = `${Math.round(tx)}px`;
+        b.style.top = `${Math.round(ty)}px`;
+        b.classList.remove("show");
+        void b.offsetWidth;
+        b.classList.add("show");
+
+        const v = dom.villainContainer;
+        v.classList.remove("villain-hit", "villain-taunt");
+        void v.offsetWidth;
+        v.classList.add("villain-taunt");
+      }
+
+      /* ======================================================================
+         9. LOGIQUE DE COMBAT & PROGRESSION (CHORÉGRAPHIE EN 3 TEMPS)
+         ====================================================================== */
+      function startLevel(levelId) {
+        clearAttackTimers();
+        const lvl = LEVELS[levelId - 1];
+        state.currentLevelId = lvl.id;
+        state.villainMaxHp = lvl.hp;
+        state.villainHp = lvl.hp;
+        state.combo = 0;
+        state.isBusy = false;
+        state.lastQuestionSignature = null;
+
+        dom.impactLayer.classList.remove("active", "is-super");
+        dom.tauntBubble.classList.remove("show");
+        dom.arena.classList.remove("arena-shake", "arena-shake-super");
+        restoreHeroIdle();
+        updateHeroBelt(lvl.belt);
+        renderVillain(lvl);
+        renderHud();
+        setFeedback(`Prêt Noa ? Bats ${lvl.name} !`);
+        nextQuestion();
+        saveProgress();
+      }
+
+      function appendDigit(digit) {
+        if (state.isBusy || isAnyModalOpen()) return;
+        if (state.userInput.length >= 3) return;
+        sfx.tap();
+        state.userInput += digit;
+        renderEquation();
+      }
+
+      function eraseDigit() {
+        if (state.isBusy || isAnyModalOpen()) return;
+        if (state.userInput.length === 0) return;
+        sfx.tap();
+        state.userInput = state.userInput.slice(0, -1);
+        renderEquation();
+      }
+
+      function submitAnswer() {
+        if (state.isBusy || isAnyModalOpen()) return;
+
+        if (state.userInput === "") {
+          renderEquation(true);
+          setFeedback("Écris d'abord un nombre !");
+          return;
+        }
+
+        const typed = parseInt(state.userInput, 10);
+        const expected = state.currentQuestion.answer;
+
+        if (typed === expected) {
+          handleCorrectAnswer();
+        } else {
+          handleWrongAnswer();
+        }
+      }
+
+      function handleCorrectAnswer() {
+        // Réinitialisation propre si Noa répond très vite pendant la phase 3 de l'attaque précédente
+        clearAttackTimers();
+
+        state.isBusy = true;
+        const nextCombo = state.combo + 1;
+        const isSuper = nextCombo >= 5;
+        const damage = isSuper ? 2 : 1;
+
+        // En Super Coup, on remet le combo logique à 0 dès le coup parti pour que la réponse suivante reparte proprement à 1
+        state.combo = isSuper ? 0 : nextCombo;
+
+        // Choix du style d'attaque (alternance coup de poing / coup de pied, et coup sauté en Super Coup)
+        let attackStyle;
+        if (isSuper) {
+          attackStyle = "super-kick";
+        } else {
+          state.attackStyleIndex = (state.attackStyleIndex + 1) % 2;
+          attackStyle = state.attackStyleIndex === 0 ? "punch" : "kick";
+        }
+
+        const geom = measureStrikeGeometry();
+
+        // ---- PHASE 1 (0 ms -> 170 ms) : Élan & Frappe vers le monstre ----
+        sfx.whoosh();
+        triggerHeroAttackPose(attackStyle, geom.attackDist);
+
+        if (isSuper) {
+          setFeedback("INCROYABLE ! Combo x5 : SUPER COUP (-2 PV) !", "great");
+        } else {
+          setFeedback("Bien joué Noa !", "great");
+        }
+
+        // ---- PHASE 2 (170 ms -> 260 ms) : Impact pile sur le corps du monstre ----
+        scheduleTimer(() => {
+          state.villainHp = Math.max(0, state.villainHp - damage);
+
+          if (isSuper) sfx.superHit();
+          else sfx.hit();
+
+          const word = isSuper ? "SUPER COUP !" : HIT_WORDS[randInt(0, HIT_WORDS.length - 1)];
+          triggerImpactEffects(geom, { isSuper, word, damage, attackStyle });
+          renderHud(isSuper ? 5 : state.combo);
+        }, 170);
+
+        // ---- PHASE 3 (260 ms -> 450 ms) : Passage au calcul suivant & retour en garde ----
+        scheduleTimer(() => {
+          if (state.villainHp <= 0) {
+            // Laisse savourer l'animation de KO avant d'ouvrir la modale de victoire
+            scheduleTimer(() => {
+              restoreHeroIdle();
+              handleVictory();
+            }, 220);
+          } else {
+            // Débloque immédiatement dès 260 ms pour les enfants très rapides
+            state.isBusy = false;
+            nextQuestion();
+          }
+        }, 260);
+
+        // Fin de la phase 3 (450 ms) : Noa revient en posture de garde et la jauge Super se remet à 0
+        scheduleTimer(() => {
+          restoreHeroIdle();
+          dom.impactLayer.classList.remove("active", "is-super");
+          dom.arena.classList.remove("arena-shake", "arena-shake-super");
+          if (isSuper) {
+            renderHud();
+          }
+        }, 460);
+      }
+
+      function handleWrongAnswer() {
+        sfx.miss();
+        state.combo = 0;
+        state.userInput = "";
+        renderHud();
+        renderEquation(true);
+
+        triggerVillainTaunt(TAUNT_WORDS[randInt(0, TAUNT_WORDS.length - 1)]);
+        setFeedback(ENCOURAGEMENTS[randInt(0, ENCOURAGEMENTS.length - 1)], "encouraging");
+      }
+
+      function handleVictory() {
+        sfx.win();
+        const lvl = LEVELS[state.currentLevelId - 1];
+
+        if (!state.completedLevels.includes(lvl.id)) {
+          state.completedLevels.push(lvl.id);
+        }
+        if (lvl.id < 8 && state.unlockedLevel <= lvl.id) {
+          state.unlockedLevel = lvl.id + 1;
+        }
+        saveProgress();
+
+        if (lvl.id === 8) {
+          dom.victoryTrophy.textContent = "👑";
+          dom.victoryTitle.textContent = "Maître Suprême du Karaté Maths !";
+          dom.victoryMessage.textContent = `Incroyable Noa ! Tu as vaincu ${lvl.name} et décroché la ceinture noire !`;
+          dom.btnNextLevel.textContent = "Choisir un niveau";
+        } else {
+          dom.victoryTrophy.textContent = "🏆";
+          dom.victoryTitle.textContent = `Bravo Noa !`;
+          dom.victoryMessage.textContent = `Tu as mis K.O. ${lvl.name} ! Le niveau ${lvl.id + 1} (nouvelle ceinture !) est débloqué.`;
+          dom.btnNextLevel.textContent = "Niveau Suivant ▶";
+        }
+
+        openModal(dom.victoryModal);
+      }
+
+      /* ======================================================================
+         10. MODALES
+         ====================================================================== */
+      function isAnyModalOpen() {
+        return dom.levelsModal.classList.contains("open") || dom.victoryModal.classList.contains("open");
+      }
+
+      function openModal(modal) {
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(modal) {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      function renderLevelsModal() {
+        dom.levelsGrid.innerHTML = "";
+        const maxAllowed = state.parentUnlocked ? 8 : state.unlockedLevel;
+
+        LEVELS.forEach((lvl) => {
+          const isUnlocked = lvl.id <= maxAllowed;
+          const isCompleted = state.completedLevels.includes(lvl.id);
+          const isCurrent = lvl.id === state.currentLevelId;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "level-card-btn";
+          if (isCurrent) btn.classList.add("current");
+          if (isCompleted) btn.classList.add("completed");
+          btn.disabled = !isUnlocked;
+
+          const statusIcon = !isUnlocked ? "🔒" : (isCompleted ? "⭐" : "🥋");
+          btn.innerHTML = `
+            <div class="level-card-top">
+              <span>${statusIcon} Niv. ${lvl.id} • ${lvl.name}</span>
+              <span>${lvl.hp} PV</span>
+            </div>
+            <div class="level-card-sub">${lvl.desc}</div>
+          `;
+
+          btn.addEventListener("click", () => {
+            btn.blur();
+            closeModal(dom.levelsModal);
+            startLevel(lvl.id);
+          });
+
+          dom.levelsGrid.appendChild(btn);
+        });
+      }
+
+      /* ======================================================================
+         11. ÉCOUTEURS D'ÉVÉNEMENTS (TACTILE + CLAVIER PHYSIQUE)
+         ====================================================================== */
+      dom.numpad.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        btn.blur();
+
+        if (btn.dataset.key !== undefined) {
+          appendDigit(btn.dataset.key);
+        } else if (btn.dataset.action === "erase") {
+          eraseDigit();
+        } else if (btn.dataset.action === "submit") {
+          submitAnswer();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (dom.levelsModal.classList.contains("open")) {
+          if (e.key === "Escape") closeModal(dom.levelsModal);
+          return;
+        }
+
+        if (dom.victoryModal.classList.contains("open")) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            dom.btnNextLevel.click();
+          }
+          return;
+        }
+
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          appendDigit(e.key);
+        } else if (e.key === "Backspace" || e.key === "Delete") {
+          e.preventDefault();
+          eraseDigit();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          submitAnswer();
+        }
+      });
+
+      dom.btnLevels.addEventListener("click", () => {
+        dom.btnLevels.blur();
+        renderLevelsModal();
+        openModal(dom.levelsModal);
+      });
+
+      dom.btnCloseLevels.addEventListener("click", () => closeModal(dom.levelsModal));
+
+      dom.levelsModal.addEventListener("click", (e) => {
+        if (e.target === dom.levelsModal) closeModal(dom.levelsModal);
+      });
+
+      dom.btnParent.addEventListener("click", () => {
+        dom.btnParent.blur();
+        state.parentUnlocked = !state.parentUnlocked;
+        saveProgress();
+        renderHud();
+        setFeedback(
+          state.parentUnlocked
+            ? "Mode Parent activé : tous les niveaux sont débloqués !"
+            : "Mode Parent verrouillé.",
+          state.parentUnlocked ? "great" : ""
+        );
+      });
+
+      dom.btnSound.addEventListener("click", () => {
+        dom.btnSound.blur();
+        state.soundEnabled = !state.soundEnabled;
+        saveProgress();
+        renderHud();
+      });
+
+      dom.btnVictoryReplay.addEventListener("click", () => {
+        dom.btnVictoryReplay.blur();
+        closeModal(dom.victoryModal);
+        startLevel(state.currentLevelId);
+      });
+
+      dom.btnNextLevel.addEventListener("click", () => {
+        dom.btnNextLevel.blur();
+        closeModal(dom.victoryModal);
+        if (state.currentLevelId < 8) {
+          startLevel(state.currentLevelId + 1);
+        } else {
+          renderLevelsModal();
+          openModal(dom.levelsModal);
+        }
+      });
+
+      /* ======================================================================
+         12. INITIALISATION
+         ====================================================================== */
+      loadProgress();
+      startLevel(state.currentLevelId);
+    })();
+  </script>
+</body>
+</html>
